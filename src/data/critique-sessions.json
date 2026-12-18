@@ -1,0 +1,376 @@
+{
+  "sessions": [
+    {
+      "sessionId": "session-01",
+      "label": "Session 1 — AI-Era Hiring Bar Critique",
+      "reviewer": "Claude Opus 5.5 · VP of Product Design & AI Product Hiring Lead",
+      "createdAt": "2026-12-19T04:10:00+05:30",
+      "summary": "This suite is better written than most AI-era portfolios. It's restrained, specific and honest about failure, and case 02 has both the only hook that stops a scroll and the most senior AI-evals thinking. Right now, though, it sells a thoughtful reviewer, not a founding Product + Design + AI-systems leader. About 3,900 words contain zero business outcomes, the 'Architecture Lead' title is disclaimed rather than shown, the best decisions (the verified-screen guardrail, the pass/fail/can't-tell verdicts, the split between conversation and presentation) are buried or framed as gaps, and all four cases end on a hedged 'I'd test next.' Fix ownership, outcomes and order (lead with 02, resolve the Sprinto calendar failure, merge the two Sophia stories), and this becomes a top-decile AI product design portfolio.",
+      "items": [
+        {
+          "id": "crit-01-1",
+          "caseStudySlug": "01-designing-an-ai-product-demo",
+          "sectionHeading": "Designing an AI that can give a product demo",
+          "quote": "During a walkthrough of our Yellow.ai deployment, someone stopped me to ask whether the dashboard on the right was something only I could see.",
+          "severity": "high",
+          "category": "Standing Out",
+          "title": "Opening anecdote buries the product thesis it should prove",
+          "critique": "The flagship case opens on an unnamed 'someone' and a muddy payoff ('That was the part anyone visiting the site could do.'). In the first 15 seconds a jaded reader gets no stakes, no thesis and no sense of what Atul owned. The idea underneath is strong: a stranger on a public website clicking around what looks like a real customer account while an AI drives. Neither click-through demo tools nor chatbots could do that. The case never says so out loud.",
+          "suggestedFix": "Put the thesis in the first two lines, then use the anecdote as proof. Draft: 'Click-through demo tools let buyers click. Chatbots let them ask. Neither could open the exact screen that answered the question. We built a guide that could, live on Yellow.ai, Exotel, Sprinto and Lightbeam's websites. I designed what it could do on its own and where a person had to decide.' Name the person in the anecdote by role, and cut 'It was a fair question.' and 'That was the part anyone visiting the site could do.'"
+        },
+        {
+          "id": "crit-01-2",
+          "caseStudySlug": "01-designing-an-ai-product-demo",
+          "sectionHeading": "Designing an AI that can give a product demo",
+          "quote": "Engineering built the production systems.",
+          "severity": "critical",
+          "category": "Hiring Bar",
+          "title": "'Architecture Lead' title is disclaimed in the next breath",
+          "critique": "The role line claims 'Product & Architecture Lead.' Three sentences later the reader learns engineering built everything, and the body never shows one architecture decision Atul made. Hiring managers settle that conflict the cheap way: the title is inflated and he did the UI. The word counts make it worse. This flagship systems case uses 'we/our' more than 'I/my' (20 vs 16), while case 04, a tool he built for himself, has 38 uses of 'I/my'. He takes the least credit for his most strategic work.",
+          "suggestedFix": "Replace the disclaimer with a precise ownership split: 'I owned the capture-and-page-graph model, the line between scripted and model-decided behaviour, the authoring model (fixed line vs. instruction, wait for reply) and the split between answer sources and showable assets. Engineering owned the capture pipeline, agent runtime and browser action layer.' Add one system diagram with his decisions marked. If he can't defend every box in an interview, drop 'Architecture' from the title."
+        },
+        {
+          "id": "crit-01-3",
+          "caseStudySlug": "01-designing-an-ai-product-demo",
+          "sectionHeading": "The first design decision was what to put behind the click",
+          "quote": "We used a copy of the product. Our team captured pages from a customer-provided account, along with the links between them.",
+          "severity": "critical",
+          "category": "Product+Design Depth",
+          "title": "Company-defining architecture bet gets one passive sentence",
+          "critique": "Choosing a captured copy plus a navigation graph over a live sandbox, a screenshot click-through or a video shaped the whole company: how real the demo felt, security, cost, how the AI navigates and what can go out of date. It's told passively ('We used'), with no alternatives, criteria or owner. The cost a senior reader will look for first is missing: what happens when the customer ships a UI change and the copy drifts?",
+          "suggestedFix": "Add a small decision table. Live sandbox: state resets, credential and data risk, infrastructure per customer. Screenshot click-through like Navattic or Storylane: cheap, but no real scrolling, hovering or page elements for the AI to target. Video: no way for the visitor to steer. Captured copy plus graph: chosen. Use 3–4 criteria and say who argued for what. Then name the constraint honestly: how out-of-date captures were spotted and refreshed, and roughly what a re-capture cost."
+        },
+        {
+          "id": "crit-01-4",
+          "caseStudySlug": "01-designing-an-ai-product-demo",
+          "sectionHeading": "A demo author needed to direct attention inside a page",
+          "quote": "I liked how much those two controls settled.",
+          "severity": "high",
+          "category": "Product+Design Depth",
+          "title": "Core AI authoring model reduced to a vague feeling",
+          "critique": "Fixed line vs. instruction to paraphrase, plus a wait-for-reply setting, is a real AI-UX contribution. It separates what the guide may say from who has the turn. 'I liked how much those two controls settled' doesn't say what they settled, what they replaced or what broke before them. This is exactly where a hiring manager looks for judgment, and the case gives them a mood.",
+          "suggestedFix": "Replace it with the principle and the alternative you rejected. For example: 'We considered one autonomy setting per step. It mixed two questions: can the guide rephrase this, and does the visitor get a turn? Splitting them let authors lock compliance or pricing lines word for word and leave explanations generative.' Only use that example if it's true. Show one real step for each combination."
+        },
+        {
+          "id": "crit-01-5",
+          "caseStudySlug": "01-designing-an-ai-product-demo",
+          "sectionHeading": "I drew the line at choices the visitor had already made",
+          "quote": "In the version I walked through, the guide didn’t automatically pick up where it left off.",
+          "severity": "high",
+          "category": "Credibility & Proof",
+          "title": "Founder voice slips into auditor voice on a known gap",
+          "critique": "'The version I walked through' makes Atul sound like an outside reviewer of a product he says he helped architect. The same distance shows up across the suite ('a test visitor', 'the deployed desktop player we reviewed'). A founding product lead would have a view on resuming the tour: did he propose it, push it down the list, or lose the argument? The best line in the section, 'There was no reason to ask a model to interpret a radio button.', is buried above this hedge.",
+          "suggestedFix": "Own the gap: 'We shipped without resuming the tour because [reason]. My proposal was [a re-entry prompt / offer to resume after N turns]. It didn't land because [constraint].' Pull the radio-button line up as the section's lead principle: use fixed logic where the visitor has already decided, and the model where they haven't."
+        },
+        {
+          "id": "crit-01-6",
+          "caseStudySlug": "01-designing-an-ai-product-demo",
+          "sectionHeading": "A guide can know the answer and still have nothing to show",
+          "quote": "Sophia said she didn’t have a verified screen for it in that demo and offered to connect them with the team.",
+          "severity": "high",
+          "category": "Product+Design Depth",
+          "title": "A deliberate guardrail framed as an embarrassing gap",
+          "critique": "An agent that refuses to show a screen it can't verify, and offers a person instead of improvising, is one of the hard trust decisions in AI UX right now. Here it's called 'a painful gap', followed by the consolation 'At least the visitor knew where they stood.' If the verified-screen rule was a design choice, Atul is giving away one of his best decisions. If it wasn't his, he should say whose it was.",
+          "suggestedFix": "Reframe it as a policy with a cost: 'The guide could only show screens from the verified map. When it had none, it said so and offered a person. We chose an honest gap over a confident wrong screen. The cost showed up on feature pages like Zones.' Then say what was done about coverage, such as an authoring warning, a coverage report or a capture backlog."
+        },
+        {
+          "id": "crit-01-7",
+          "caseStudySlug": "01-designing-an-ai-product-demo",
+          "sectionHeading": "A guide can know the answer and still have nothing to show",
+          "quote": "In a separate session, the guide said the calendar was open. The screen still showed a thank-you message.",
+          "severity": "critical",
+          "category": "Storytelling",
+          "title": "Best AI failure in the suite left unresolved",
+          "critique": "An agent claiming it did something that never happened is the defining failure of agent UX, and this one is in the meeting-booking flow, where the customer's revenue sits. The case stops at a hypothetical: 'I'd trace the action all the way to the browser before drawing a conclusion.' A hiring manager reads that as 'we never found out.' This moment is also the natural bridge to case 02, and case 02 never comes back to it.",
+          "suggestedFix": "Resolve it here or explicitly in case 02. Give the cause if it's known: the action was never sent, it was sent and failed, or it reported success while the page wasn't ready. Then show the check that stops it happening silently: when the agent claims a visual change, verify the screen within N seconds or flag it. If the cause was never found, say so plainly and make it the reason the debugger exists."
+        },
+        {
+          "id": "crit-01-8",
+          "caseStudySlug": "01-designing-an-ai-product-demo",
+          "sectionHeading": "A guide can know the answer and still have nothing to show",
+          "quote": "Our team still prepared the content and configured the tours. Giving customers the tools to do that work themselves was a separate design problem.",
+          "severity": "high",
+          "category": "Hiring Bar",
+          "title": "Hand-built demos admitted, then dodged instead of owned",
+          "critique": "Any founder or VP reads this as 'it didn't scale: our team hand-built every demo.' Calling it 'a separate design problem' dodges the most strategic question in the business, the cost of setting up each demo, at exactly the point where a founding product strategist should take it on.",
+          "suggestedFix": "Own it as a decision: 'We ran setup ourselves on purpose for the first [N] customers, to learn the authoring model before handing it over. The internal builder was the start of self-serve.' Add setup time per demo before and after the builder if you have it. That's the unit-economics number founders care about. If self-serve was designed but never built, show one frame of it."
+        },
+        {
+          "id": "crit-01-9",
+          "caseStudySlug": "01-designing-an-ai-product-demo",
+          "sectionHeading": "A demo author needed to direct attention inside a page",
+          "quote": "Now turn that interaction around. You’re the person building the tour. What would you have to tell Juhi?",
+          "severity": "medium",
+          "category": "Cut Slop",
+          "title": "Rhetorical second-person pivot reads like an essay device",
+          "critique": "Three rhetorical moves in a row, a pivot, a role-play prompt and a question, come before any new information. That teacherly cadence is what reviewers now associate with AI-assisted writing, and it delays the real point: the right page plus the right narration can still make a nonsensical demo when the attention target is wrong.",
+          "suggestedFix": "Cut all three sentences and open with the point: 'A page name isn't enough to direct attention. A dashboard can be three screens tall, and the point might sit halfway down. If the guide narrates it while the visitor is looking at the top, the navigation and the narration are both correct and the demo still fails.'"
+        },
+        {
+          "id": "crit-02-1",
+          "caseStudySlug": "02-we-were-timing-the-caller",
+          "sectionHeading": "We were timing the caller",
+          "quote": "A slide appeared 12.57 seconds after a visitor started asking for it. How long did they actually wait?",
+          "severity": "high",
+          "category": "Standing Out",
+          "title": "Best hook in the suite, hidden at position two",
+          "critique": "This question followed by 'About three seconds. The other nine and a half belonged to the visitor.' is the only opening of the four that would stop a jaded reader. It's specific, it reverses an assumption, and it shows AI-systems judgment within ten seconds. It sits second in the order, though, and the title doesn't work on a portfolio grid: 'caller' appears nowhere else in the suite, and nothing tells a skimmer this is about evaluating a voice agent.",
+          "suggestedFix": "Make this case 01, or lead the README with its hook. Leave the opening as it is. Retitle so the grid card earns the click, for example 'The 12.6-second delay that was mostly the visitor talking'. Or keep the title and add a subtitle that names the field: 'Designing failure checks for a voice AI agent.'"
+        },
+        {
+          "id": "crit-02-2",
+          "caseStudySlug": "02-we-were-timing-the-caller",
+          "sectionHeading": "We were timing the caller",
+          "quote": "I used AI assistance to reconstruct the timeline from logs and build the interactive prototypes.",
+          "severity": "high",
+          "category": "Hiring Bar",
+          "title": "AI-native building phrased as a confession",
+          "critique": "'I used AI assistance' reads like a disclaimer and leaves the reader unsure what Atul did himself. A designer who joins LiveKit, agent logs, OpenAI and PostHog data into one timeline and builds a working debugger is exactly who AI companies are hiring now. Phrased as an apology, it becomes a reason to doubt him.",
+          "suggestedFix": "Rewrite it as agency plus judgment: 'I built the log-reconstruction script and both debugger prototypes myself with Claude Code, joining LiveKit, agent-log, OpenAI and PostHog events into one timeline. The real work was deciding what it should flag.' Add a status to the header line: prototype, used in release checks, or adopted by engineering."
+        },
+        {
+          "id": "crit-02-3",
+          "caseStudySlug": "02-we-were-timing-the-caller",
+          "sectionHeading": "The moment that changed the test",
+          "quote": "The first pass marked that as an error.",
+          "severity": "high",
+          "category": "Storytelling",
+          "title": "Hiding who made the wrong call wastes the story",
+          "critique": "'The first pass marked that as an error' and, later, 'The first analysis called it stuck' are both passive. Who or what made those passes? If it was an AI-generated reading of the logs, the case is really 'the AI said it was broken, and my judgment said measure from the right moment.' That's the most valuable story a designer can tell right now, and it's hidden by the grammar.",
+          "suggestedFix": "Name who made the call: 'Claude's first pass over the logs flagged it as an error. It was measuring from when the visitor started speaking.' Do the same for the 16.47-second task. If an engineer or an automated check made the call, say that instead. Either way, the reader needs to see the wrong verdict, why it was wrong, and Atul's correction."
+        },
+        {
+          "id": "crit-02-4",
+          "caseStudySlug": "02-we-were-timing-the-caller",
+          "sectionHeading": "We were timing the caller",
+          "quote": "The other nine and a half belonged to the visitor. They were still talking.",
+          "severity": "medium",
+          "category": "Credibility & Proof",
+          "title": "Precise numbers paired with loose arithmetic and 'around'",
+          "critique": "A case built on measurement can't be loose with its own numbers. 02:32.7 to 02:42.3 is 9.6 seconds, not 'nine and a half', and the end-of-speech time is given to a tenth of a second while prefixed with 'around'. An engineering-minded hiring manager will check the arithmetic and lose trust over a tenth of a second.",
+          "suggestedFix": "Make every number add up: 'About three seconds. The other 9.6 belonged to the visitor.' Drop 'around' before 02:42.3, or state the uncertainty (for example, 'the agent logs end of speech at 02:42.3, give or take 0.2 seconds'). Put the three timestamps and both durations on one small annotated strip."
+        },
+        {
+          "id": "crit-02-5",
+          "caseStudySlug": "02-we-were-timing-the-caller",
+          "sectionHeading": "Sixteen seconds of work can sound very different",
+          "quote": "I reserved the stuck alert for silence after the visitor finished speaking.",
+          "severity": "high",
+          "category": "Product+Design Depth",
+          "title": "Real product work on alerts, but the thresholds are missing",
+          "critique": "Separating a slow task (a warning) from silence after the visitor stops talking (stuck) is defining what 'working' means for a voice agent. That's the product–engineering partnership the title promises. But there are no thresholds, no rules and no sign of the conversation with engineering. Did alerting or on-call change? Did engineers push back? Without that, it reads like choosing a label in the UI.",
+          "suggestedFix": "Show the rules as a table with three or four rows: check, when the clock starts, when it stops, threshold, verdict. For example: silence after speech over [N] seconds is stuck; an acknowledgment with no visual change after [N] seconds is degraded; a task over [N] seconds while the agent is speaking is a warning. Add one sentence on the negotiation with engineering: who wanted what, and where you landed."
+        },
+        {
+          "id": "crit-02-6",
+          "caseStudySlug": "02-we-were-timing-the-caller",
+          "sectionHeading": "I needed a verdict for “we can’t tell”",
+          "quote": "If we lacked the evidence needed to judge a check, the debugger had to say so.",
+          "severity": "critical",
+          "category": "Standing Out",
+          "title": "Most senior AI-evals idea is buried second to last",
+          "critique": "A three-way verdict (pass, fail, not enough evidence), with each check stating the evidence it needs, is mature AI-evaluation thinking that very few designers reach. The example of `ready: false` coming back from successful browser calls is the perfect proof. It gets four sentences near the end, after a section about tabs. It's also the real answer to the Sprinto calendar failure in case 01, and that link is never made.",
+          "suggestedFix": "Move it up to right after 'The moment that changed the test' and name it: 'Three verdicts: passed, failed, can't tell.' Show the evidence one check needs. Then close the loop: 'This is the check that would have caught the Sprinto calendar claim. The agent said the calendar was open, the command reported success, and the screen never became ready.'"
+        },
+        {
+          "id": "crit-02-7",
+          "caseStudySlug": "02-we-were-timing-the-caller",
+          "sectionHeading": "I needed a verdict for “we can’t tell”",
+          "quote": "The test I’d run next is to give the same session to a designer and an engineer separately.",
+          "severity": "critical",
+          "category": "Credibility & Proof",
+          "title": "Ends by admitting the debugger was never validated",
+          "critique": "The last line tells the reader no one has used the debugger to diagnose anything yet. Every hiring manager's questions go unanswered. Did the team adopt it? Did it change a release decision? How many false 'stuck' alerts did the new clock remove? Ending on a future test is the suite's repeated move (all four cases end with 'I'd test', 'I'd evaluate' or 'I'd want to see'), and here it hurts most.",
+          "suggestedFix": "Replace it with a status and an outcome, even a modest one: 'Used on [N] release checks in [month]. It flagged [X]. The end-of-speech clock became the team's default way to measure waiting.' If it was never adopted, say so in one sentence and name what carried over, which may be the definitions rather than the UI. Keep the designer-and-engineer test as one line, not the ending."
+        },
+        {
+          "id": "crit-02-8",
+          "caseStudySlug": "02-we-were-timing-the-caller",
+          "sectionHeading": "A screen recording only tells half the story",
+          "quote": "That made a simple question surprisingly hard to answer: did the demo work?",
+          "severity": "medium",
+          "category": "Cut Slop",
+          "title": "Stock heading and 'surprisingly' setup line",
+          "critique": "'Only tells half the story' is a stock idiom, and 'a simple question surprisingly hard to answer' is a stock setup line in AI-assisted essays. Together they slow the section that holds the case's most concrete evidence: 1,148 log rows, 68 analytics events, 18 backend responses and four systems.",
+          "suggestedFix": "Change the heading to 'Recordings show the stall, not the cause.' Cut the setup line and open with the evidence: 'One session meant 1,148 log rows, 68 browser events and 18 backend responses across LiveKit, our agent logs, OpenAI and PostHog. None of them answered the question that mattered: did the visitor get what they asked for?'"
+        },
+        {
+          "id": "crit-03-1",
+          "caseStudySlug": "03-how-much-space-should-an-ai-guide-take-up",
+          "sectionHeading": "How much space should an AI guide take up?",
+          "quote": "Before the demo, the guide had to be hard to miss. Once the product appeared, she had to get out of the way.",
+          "severity": "high",
+          "category": "Standing Out",
+          "title": "The real thesis sits in italics, not line one",
+          "critique": "The italic subtitle is the sharpest framing in the case: two opposite goals inside one session. The body then spends three paragraphs on Exotel's homepage before it gets there, and the visual note admits this is 'not a user confusion study.' A skimming reader gets an observation instead of a position.",
+          "suggestedFix": "Make the subtitle the body's first sentence, then use Exotel's two launchers as evidence in one short paragraph: 'On Exotel's homepage, a purple chatbot and our guide Juhi both offered a conversation. Only one could take you inside the product.' Cut the 'When I looked at the launcher on its own…' paragraph. It restates the setup."
+        },
+        {
+          "id": "crit-03-2",
+          "caseStudySlug": "03-how-much-space-should-an-ai-guide-take-up",
+          "sectionHeading": "On one site, we made the guide bigger",
+          "quote": "Lightbeam had less traffic, and we were concerned that visitors weren’t discovering the demo.",
+          "severity": "critical",
+          "category": "Credibility & Proof",
+          "title": "Asked a customer for website space, never says if it worked",
+          "critique": "Getting a customer to give up a permanent strip of their own website is a significant product and sales negotiation, and the section rests on it. It never says whether more visitors found the demo. PostHog was already in the stack (case 02 cites it), so leaving the result out isn't defensible. Without it, the case's biggest layout bet is unproven.",
+          "suggestedFix": "Add the outcome: the demo-start rate before and after, or demo starts per [N] visitors. If traffic was too low for a clean read, say so with the numbers: 'About [N] visits a week, not enough for a clean comparison, but starts went from [x] to [y].' Add one line on how the customer was persuaded and who made the case."
+        },
+        {
+          "id": "crit-03-3",
+          "caseStudySlug": "03-how-much-space-should-an-ai-guide-take-up",
+          "sectionHeading": "On one site, we made the guide bigger",
+          "quote": "They found two very human limits to its width.",
+          "severity": "high",
+          "category": "Credibility & Proof",
+          "title": "Most memorable detail is credited away, with no Atul decision",
+          "critique": "The button clipped at 320 pixels and the forehead cropped at 400 pixels are the most memorable details in the suite, and the text credits them to the frontend team. The credit is right, but then the reader can't find Atul's decision in this section. Did he set how the site reflows, the rule that closing gives the space back, the default width, or the pitch to the customer? 'Very human' is also a cute flourish that softens a precise finding.",
+          "suggestedFix": "Keep the credit and add his call: 'The frontend team found the limits. Below 320 pixels, \"Talk to an expert\" got clipped. Above 400 pixels, the video cropped the presenter's forehead. I set [the default at N pixels / the rule that the site reflows instead of being covered / closing gives the space back].' Drop 'very human'."
+        },
+        {
+          "id": "crit-03-4",
+          "caseStudySlug": "03-how-much-space-should-an-ai-guide-take-up",
+          "sectionHeading": "Inside the demo, the software needed that space",
+          "quote": "In one Sprinto capture, our “Talk to human” button covered the product’s own booking button.",
+          "severity": "medium",
+          "category": "Storytelling",
+          "title": "Strongest evidence image is buried mid-paragraph",
+          "critique": "Our own button covering the product's booking button is the single frame that proves the 256-pixel column was a problem. It's the third sentence of a paragraph, and there's no number for how much of the screen the column took.",
+          "suggestedFix": "Open the section with this frame and put a number on it: 'On a 1440-pixel laptop screen, our 256-pixel column took about 18% of the width before the product's own navigation. In one Sprinto capture, our \"Talk to human\" button sat on top of the product's booking button.' Then present the Sophia layout as the response."
+        },
+        {
+          "id": "crit-03-5",
+          "caseStudySlug": "03-how-much-space-should-an-ai-guide-take-up",
+          "sectionHeading": "The smallest window still had to mean “I’m here”",
+          "quote": "But I’d moved “Talk to human” into a hover menu.",
+          "severity": "critical",
+          "category": "Product+Design Depth",
+          "title": "Hid the revenue button with no business argument",
+          "critique": "For customers, the handoff to a person is the result they pay for: a sales conversation. Moving it into a hover menu risks their pipeline, yet it's presented as UI tidying and closed with 'I still needed to find out who would miss it.' A VP or founder will immediately ask whether the customer's sales team agreed and what protected the handoff rate. This is where a product strategist is supposed to show up.",
+          "suggestedFix": "Either justify it with a strategy ('The guide offered a person at moments of intent, such as pricing questions or a \"no verified screen\" gap, instead of a permanent button competing with the product') or frame it as an experiment with a guardrail ('Ship only if the handoff rate stays within [x]% of the current player'). Say whose metric it is and how you'd measure it."
+        },
+        {
+          "id": "crit-03-6",
+          "caseStudySlug": "03-how-much-space-should-an-ai-guide-take-up",
+          "sectionHeading": "I turned captions on and all the words disappeared",
+          "quote": "I’d change the order of that decision. First establish where the words will appear. Only then hide the duplicate.",
+          "severity": "high",
+          "category": "Credibility & Proof",
+          "title": "A bug in your own prototype, shown unfixed",
+          "critique": "The bug story is honest and well told, but it's in a prototype Atul built himself with Claude Code, so a hypothetical fix ('I'd change', 'I'd verify') reads as unfinished work on display. The lesson underneath is more senior than the framing: three places for text (narration, captions, transcript), each with its own local rule for hiding the others, and nothing deciding which wins.",
+          "suggestedFix": "Make the fix and show before and after. Turn it into a short rule: 'One rule decides where the words live: narration in conversation, captions in a presentation, the transcript when chat is open. Duplicates are hidden after that. No surface hides another directly.' Present it as a rule for any multimodal agent interface, not a bug to fix someday."
+        },
+        {
+          "id": "crit-03-7",
+          "caseStudySlug": "03-how-much-space-should-an-ai-guide-take-up",
+          "sectionHeading": "How much space should an AI guide take up?",
+          "quote": "I was the sole designer on the Sophia redesign, from the Figma explorations through interaction reviews in the browser.",
+          "severity": "medium",
+          "category": "Storytelling",
+          "title": "'Sophia redesign' is a jumble of persona names to outsiders",
+          "critique": "Across the suite the guide is Alex (Yellow.ai), Juhi (Exotel) and Sophia (Sprinto in case 01, then apparently the redesign and the coded templates in cases 03 and 04). Readers can't tell whether Sophia is a customer's persona, the product or a project. The header also never says whether the redesign shipped, so readers will assume it didn't.",
+          "suggestedFix": "Add one line to the README: 'Each customer named its guide: Alex on Yellow.ai, Juhi on Exotel, Sophia on Sprinto.' Call this work 'the player redesign (prototyped with the Sophia persona)' and add a status: 'Prototype; [not shipped / partly shipped as X].'"
+        },
+        {
+          "id": "crit-03-8",
+          "caseStudySlug": "03-how-much-space-should-an-ai-guide-take-up",
+          "sectionHeading": "The phone exposed the limit of my desktop design",
+          "quote": "My desktop prototype simply scaled down. It lost that comparison.",
+          "severity": "medium",
+          "category": "Cut Slop",
+          "title": "Honest admission, but too vague to use",
+          "critique": "Admitting the desktop design lost on mobile earns credibility, but 'It lost that comparison' doesn't say how. Was the product unreadable on a phone, were the buttons too small to tap, did the presenter cover content? The section then wanders into explorations and ends on another hedge ('I'd evaluate the whole journey together').",
+          "suggestedFix": "Name the failure and the decision: 'Scaled to a 390-pixel phone screen, the product's text dropped below [N] pixels and the presenter covered [X]. We kept the existing phone layout and limited the redesign to desktop.' Keep the strong last line ('I wouldn't trade the last two for a better click rate on the first.'). It's a real product value. Cut the 'I'd evaluate' lead-in before it."
+        },
+        {
+          "id": "crit-04-1",
+          "caseStudySlug": "04-one-conversation-multiple-interfaces",
+          "sectionHeading": "One conversation, multiple interfaces",
+          "quote": "At 2:07 one afternoon, I asked to see our video presenter in a circle. Fourteen minutes later, I asked to put her back in a rectangle.",
+          "severity": "critical",
+          "category": "Standing Out",
+          "title": "Clock-time hook implies a speed it can't claim",
+          "critique": "Asked whom? The reader can't tell whether Atul asked an engineer or prompted Claude Code. The clock-time opening reads as a crafted literary device, and the visual note says the 14 minutes is 'not a build-time claim', so the hook hints at a speed story the case isn't allowed to tell. It also echoes the timestamps in case 02, which makes the device feel templated across the suite.",
+          "suggestedFix": "Open with the problem and the system: 'Every visual idea for our guide, whether an orb, a character or waves behind the page, meant rebuilding the demo underneath it. I built a studio that kept the conversation fixed and made the interface swappable.' Then use the circle as proof: 'I could undo one of three changes without touching the other two, because variants stored only what changed.'"
+        },
+        {
+          "id": "crit-04-2",
+          "caseStudySlug": "04-one-conversation-multiple-interfaces",
+          "sectionHeading": "One conversation, multiple interfaces",
+          "quote": "How could I keep changing my mind about the interface without rebuilding the demo underneath it?",
+          "severity": "critical",
+          "category": "Product+Design Depth",
+          "title": "The architecture idea is never actually named",
+          "critique": "The real contribution is separating the conversation (agent states, the scripted scenario, the voice signal) from the presentation (host page, presenter, backdrop, captions, layout), so any visual treatment can run against the same conversation. That's an architecture-level idea and the strongest evidence anywhere in the suite for the 'Architecture Lead' title. Here it's framed as a personal convenience ('keep changing my mind'), and it's never drawn or written down.",
+          "suggestedFix": "Add a diagram and a short definition of the shared contract. States: idle, listening, thinking, speaking. Events: turn starts, turn ends, visual shown. Layers: host page, backdrop, presenter, captions, controls. Show that the studio and the coded Sophia templates both used the same contract. Retitle the section around this idea instead of the avatar question."
+        },
+        {
+          "id": "crit-04-3",
+          "caseStudySlug": "04-one-conversation-multiple-interfaces",
+          "sectionHeading": "A visual had to do more than look good in a gallery",
+          "quote": "We brought 81 effects together in a searchable library, including work from existing libraries such as React Bits.",
+          "severity": "high",
+          "category": "Hiring Bar",
+          "title": "'81 effects' is the wrong thing to brag about now",
+          "critique": "To a hiring manager today, a big gallery of React Bits–style effects reads like the AI-assisted side project plenty of designers built this year. The count invites 'so what?' and pulls attention from the genuinely new part two sentences later: tying the agent's state to the visuals, with a virtual pointer that orbits while the agent thinks and droplets that burst on each syllable while it speaks.",
+          "suggestedFix": "Shrink the count to a clause or drop it, and lead with how the effects respond to the agent: 'Most effects were built to follow a mouse. I gave them a virtual pointer driven by the agent's state: orbiting while it thought, bursting on syllables while it spoke.' Keep 'Sometimes the best backdrop for a speaking presenter was a still one.' It shows good restraint."
+        },
+        {
+          "id": "crit-04-4",
+          "caseStudySlug": "04-one-conversation-multiple-interfaces",
+          "sectionHeading": "One conversation, multiple interfaces",
+          "quote": "I used Claude Code to implement the studio and integrate existing visual effects.",
+          "severity": "high",
+          "category": "Credibility & Proof",
+          "title": "Unclear 'we' blurs a solo AI-native build",
+          "critique": "The header says Atul built the studio with Claude Code. The body then says 'We added a Voice tab', 'We replaced the starter layouts' and 'We cut the toolbar.' Readers can't tell whether 'we' means a team, engineering, or Atul and an AI agent. The ambiguity reads as inflation, and it hides the real strength: a designer who specified, built and refined his own tool.",
+          "suggestedFix": "Pick one voice and own it: 'I built the studio alone over [N] weeks with Claude Code.' Use 'I' in the body. If engineers contributed something, such as the voice signal feed, name it once. Say whether anyone else on the team used the studio."
+        },
+        {
+          "id": "crit-04-5",
+          "caseStudySlug": "04-one-conversation-multiple-interfaces",
+          "sectionHeading": "I threw out the first three layouts",
+          "quote": "We replaced the starter layouts with four families drawn from my Figma work.",
+          "severity": "medium",
+          "category": "Credibility & Proof",
+          "title": "Heading claims iterations that were really replaced starters",
+          "critique": "The heading suggests three rounds of Atul's own design. The body suggests the starter layouts, probably generated scaffolding, didn't match his Figma work and were replaced. Careful readers will notice. Meanwhile Hero, Popover, Widget and Panel are a real set of deployment patterns that map straight onto case 03's space question, and that link is never made.",
+          "suggestedFix": "Retitle the section accurately: 'The generated layouts didn't match my Figma directions.' Present the four families as a product decision: each one answers 'how much space does the guide get?' for a different setting (homepage hero, overlay, embedded card, side by side with the product). Link to case 03 in one sentence."
+        },
+        {
+          "id": "crit-04-6",
+          "caseStudySlug": "04-one-conversation-multiple-interfaces",
+          "sectionHeading": "I threw out the first three layouts",
+          "quote": "That mattered more to me than adding another effect. I could finally trust what a slider did as the conversation moved between states.",
+          "severity": "medium",
+          "category": "Cut Slop",
+          "title": "Strong craft detail ends on a soft aphorism",
+          "critique": "Scaling each state's speed along with the overall speed, so the differences between states survive, is a sharp detail about how settings inherit. Ending on 'That mattered more to me…' and 'I could finally trust…' is the suite's recurring soft close (anecdote, then gentle reflection), and it blunts a precise point.",
+          "suggestedFix": "State it as a rule and stop: 'Changing the overall speed now scales each state's speed in proportion, so \"listening is slower than speaking\" survives any adjustment. No setting can silently override another.' Apply the same pattern to variants and snapshots below: one rule per sentence and no reflection afterwards."
+        },
+        {
+          "id": "crit-04-7",
+          "caseStudySlug": "04-one-conversation-multiple-interfaces",
+          "sectionHeading": "The same idea held up in the coded templates",
+          "quote": "For Sophia, we took three directions further in code.",
+          "severity": "medium",
+          "category": "Storytelling",
+          "title": "A second Sophia redesign story overlaps case 03",
+          "critique": "Case 03 already presents 'the Sophia redesign' as a layout prototype. Here, three coded Sophia templates (waves, an aurora when she speaks, a character) appear with no link to it. Two parallel Sophia stories in neighbouring cases make readers wonder which one is the real work, and both lose impact.",
+          "suggestedFix": "Divide them cleanly. Case 03 covers the player's layout and space decisions. Case 04 covers the system that let you explore visual directions. Here, keep one sentence and one image: 'Three directions became coded templates for the player redesign (case 03). They shared one component, so a change to the sequence applied to all three at once.' Cut the rest of the section."
+        },
+        {
+          "id": "crit-04-8",
+          "caseStudySlug": "04-one-conversation-multiple-interfaces",
+          "sectionHeading": "The same idea held up in the coded templates",
+          "quote": "The studio helped me choose what to put in front of people.",
+          "severity": "critical",
+          "category": "Credibility & Proof",
+          "title": "Never says which direction won or shipped",
+          "critique": "After four sections of exploration, the reader still doesn't know which direction was chosen, whether any of the three templates reached a customer's site, or what the circle-versus-rectangle question taught. 'Helped me choose', with no choice named, turns the case into a tool demo. It then ends on the suite's fourth hedged future test.",
+          "suggestedFix": "End with the decision and what followed: 'We took [direction] to [customer/production]. We dropped the character because [reason]. The circle failed because [what you saw in a real interaction].' If nothing shipped, say the studio produced [N] directions that were reviewed with [customer/founders], and what they decided."
+        }
+      ]
+    }
+  ]
+}
