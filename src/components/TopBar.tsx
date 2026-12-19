@@ -151,12 +151,12 @@ export function TopBar(p: TopBarProps) {
                   hint={`${Object.values(p.counts).reduce((a, b) => a + b, 0) + p.includedCritiques.all}`}
                   onClick={() => (close(), p.onDownloadAll())}
                 >
-                  Export All 4 (.md)
+                  Export All {p.cases.length} (.md)
                 </MenuItem>
                 <div className="menu__sep" />
                 <div className="menu__section">Clipboard</div>
                 <MenuItem onClick={() => (close(), p.onCopyCurrent())}>Copy Markdown — this case study</MenuItem>
-                <MenuItem onClick={() => (close(), p.onCopyAll())}>Copy Markdown — all 4</MenuItem>
+                <MenuItem onClick={() => (close(), p.onCopyAll())}>Copy Markdown — all {p.cases.length}</MenuItem>
                 <div className="menu__foot">
                   {p.includedCritiques.all
                     ? `Includes ${p.includedCritiques.all} AI ${p.includedCritiques.all === 1 ? "critique" : "critiques"} you selected.`
@@ -186,7 +186,7 @@ export function TopBar(p: TopBarProps) {
                   <span className="variant-pill__label">{v.label}</span>
                   {rank && (
                     <span className="variant-pill__badge">
-                      #{rank.rank} · {rank.score.toFixed(1)}
+                      #{rank.rank} · {rank.scoreMax === 100 ? Math.round(rank.score) : rank.score.toFixed(1)}
                     </span>
                   )}
                   {rank?.rank === 1 && <span className="variant-pill__win">Winner</span>}

@@ -2210,6 +2210,23 @@ mark.hl--ai.pulse {
   color: var(--stone);
   line-height: 1.5;
 }
+.rank-row__dims ul,
+.rankings__flags,
+.rankings__projects {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.rankings__flags li,
+.rankings__projects li {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.rankings__flags span,
+.rankings__projects span {
+  display: block;
+  color: var(--stone);
+}
 
 /* ---------- Responsive ---------- */
 
@@ -2219,7 +2236,7 @@ mark.hl--ai.pulse {
   }
 }
 
-@media (max-width: 1400px) {
+@media (max-width: 1680px) {
   .switcher__title {
     display: none;
   }

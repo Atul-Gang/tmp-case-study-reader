@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { TextAnchor } from "./anchor";
 import type { CaseStudy, CompanyId, VariantId } from "./content";
-import { CASE_STUDY_META, docKey, getCaseStudy } from "./content";
+import { docKey, getCaseStudy, getCompany, isVariantId } from "./content";
 import builtIn from "./data/critique-sessions.json";
 import session2 from "./data/critique-session-2-variants.json";
+import sideCritique from "./data/critique-side-projects.json";
 import { sectionText } from "./sectionText";
 
 export type Severity = "critical" | "high" | "medium";
@@ -47,6 +48,7 @@ export const SEVERITY_ORDER: Severity[] = ["critical", "high", "medium"];
 export const SEVERITY_LABEL: Record<Severity, string> = { critical: "Critical", high: "High", medium: "Medium" };
 
 export const SESSION_2_ID = "session-2-multivariant";
+export const SIDE_SESSION_ID = "side-projects-critique";
 
 const K_IMPORTED = "interact-review:v2:critique-sessions:imported";
 const K_INCLUDE = "interact-review:v2:critique-include";
@@ -56,7 +58,7 @@ const str = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String
 
 function asVariantId(v: unknown, fallback: VariantId = "v1"): VariantId {
   const s = str(v).trim();
-  return s === "v2" || s === "v3" || s === "v4" || s === "v1" ? s : fallback;
+  return isVariantId(s) ? s : fallback;
 }
 
 function normalizeSeverity(v: unknown): Severity {
@@ -136,6 +138,31 @@ const SESSION_2: CritiqueSession = {
   source: "built-in",
 };
 
+const SIDE_SESSION: CritiqueSession = {
+  sessionId: SIDE_SESSION_ID,
+  label: "Side Projects · Quote-verified critique (Opus 5.5)",
+  reviewer: sideCritique.meta.reviewer_persona,
+  createdAt: sideCritique.meta.reviewed_at,
+  summary: sideCritique.portfolio_summary.executive_summary,
+  items: sideCritique.projects.flatMap((project) =>
+    project.variants.flatMap((variant) =>
+      variant.inline_comments.map((comment, index) => ({
+        id: `${project.slug}-${variant.variant_id}-${String(index + 1).padStart(2, "0")}`,
+        caseStudySlug: project.slug,
+        variantId: asVariantId(variant.variant_id, "v1-showcase-story"),
+        sectionHeading: "",
+        quote: comment.quote,
+        severity: normalizeSeverity(comment.severity),
+        category: comment.category,
+        title: comment.category,
+        critique: comment.comment,
+        suggestedFix: comment.suggestion,
+      })),
+    ),
+  ),
+  source: "built-in",
+};
+
 const BUILT_IN: CritiqueSession[] = [...SESSION_1, SESSION_2];
 
 function readJson<T>(key: string, fallback: T): T {
@@ -189,15 +216,34 @@ function foldWithMap(text: string): { folded: string; map: number[] } {
 
 function stripMarkdown(quote: string): string {
   return quote
+    .replace(/^#{1,6}\s+/, "")
+    .replace(/^>\s?/, "")
+    .replace(/^[-*]\s+/, "")
+    .replace(/^\d+\.\s+/, "")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/`([^`]+)`/g, "$1")
     .replace(/\*\*([^*]+)\*\*/g, "$1")
     .replace(/\*([^*]+)\*/g, "$1")
-    .replace(/_([^_]+)_/g, "$1");
+    .replace(/_([^_]+)_/g, "$1")
+    .replace(/\|/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function compactWithMap(text: string): { compact: string; map: number[] } {
+  let compact = "";
+  const map: number[] = [];
+  for (let i = 0; i < text.length; i++) {
+    if (/\s/.test(text[i])) continue;
+    compact += text[i].toLowerCase();
+    map.push(i);
+  }
+  return { compact, map };
 }
 
 function findQuote(text: string, quote: string): [number, number] | null {
-  const candidates = [quote, stripMarkdown(quote)];
+  const tablePlain = stripMarkdown(quote).replace(/\|/g, " ").replace(/\s+/g, " ").trim();
+  const candidates = [quote, stripMarkdown(quote), tablePlain];
   for (const raw of candidates) {
     const q = raw.trim().replace(/^["“]|["”]$/g, "").trim();
     if (!q) continue;
@@ -207,6 +253,10 @@ function findQuote(text: string, quote: string): [number, number] | null {
     const fq = foldWithMap(q).folded.trim();
     const f = folded.indexOf(fq);
     if (f >= 0) return [map[f], map[f + fq.length - 1] + 1];
+    const compactText = compactWithMap(text);
+    const cq = compactWithMap(q).compact;
+    const c = compactText.compact.indexOf(cq);
+    if (c >= 0) return [compactText.map[c], compactText.map[c + cq.length - 1] + 1];
   }
   return null;
 }
@@ -217,14 +267,27 @@ function placeItem(cs: CaseStudy, session: CritiqueSession, item: CritiqueItem):
   const sectionMatched = sectionIndex >= 0;
   let pos: [number, number] | null = null;
 
+  let headingHit = false;
   if (item.quote.trim()) {
-    if (sectionMatched) pos = findQuote(sectionText(cs, sectionIndex), item.quote);
-    if (!pos) {
+    const needle = stripMarkdown(item.quote);
+    const headingIndex = cs.sections.findIndex((s) => s.heading === item.quote.trim() || s.heading === needle || item.quote.includes(s.heading));
+    if (headingIndex >= 0 && (item.quote.trim().startsWith("#") || needle === cs.sections[headingIndex].heading)) {
+      sectionIndex = headingIndex;
+      headingHit = true;
+      pos = findQuote(sectionText(cs, sectionIndex), item.quote);
+    }
+    if (!headingHit && sectionMatched) pos = findQuote(sectionText(cs, sectionIndex), item.quote);
+    if (!headingHit && !pos) {
       for (const s of cs.sections) {
-        const p = findQuote(sectionText(cs, s.index), item.quote);
+        const p = findQuote(sectionText(cs, s.index), item.quote) ?? findQuote(s.heading, item.quote);
         if (p) {
-          pos = p;
-          sectionIndex = s.index;
+          if (findQuote(s.heading, item.quote) && !findQuote(sectionText(cs, s.index), item.quote)) {
+            headingHit = true;
+            sectionIndex = s.index;
+          } else {
+            pos = p;
+            sectionIndex = s.index;
+          }
           break;
         }
       }
@@ -252,7 +315,7 @@ function placeItem(cs: CaseStudy, session: CritiqueSession, item: CritiqueItem):
     sectionHeading: sectionMatched || pos ? section.heading : item.sectionHeading || section.heading,
     sectionMatched: sectionMatched || !!pos,
     anchor,
-    quoteFound: !item.quote.trim() || !!pos,
+    quoteFound: !item.quote.trim() || !!pos || headingHit,
   };
 }
 
@@ -273,13 +336,10 @@ export function useCritiques(companyId: CompanyId) {
   useEffect(() => writeJson(K_VIEW, view), [view]);
 
   const sessions = useMemo(() => {
-    if (companyId !== "interact-ai") {
-      const builtInIds = new Set<string>();
-      return imported.map((s) => (builtInIds.has(s.sessionId) ? { ...s, sessionId: `${s.sessionId}-imported` } : s));
-    }
-    const builtInIds = new Set(BUILT_IN.map((s) => s.sessionId));
+    const builtIns = companyId === "interact-ai" ? BUILT_IN : companyId === "side-projects" ? [SIDE_SESSION] : [];
+    const builtInIds = new Set(builtIns.map((s) => s.sessionId));
     return [
-      ...BUILT_IN,
+      ...builtIns,
       ...imported.map((s) => (builtInIds.has(s.sessionId) ? { ...s, sessionId: `${s.sessionId}-imported` } : s)),
     ];
   }, [imported, companyId]);
@@ -291,19 +351,22 @@ export function useCritiques(companyId: CompanyId) {
         ? sessions[0].sessionId
         : sessions.some((s) => s.sessionId === SESSION_2_ID)
           ? SESSION_2_ID
-          : sessions.length
-            ? "all"
-            : "all";
+          : sessions.some((s) => s.sessionId === SIDE_SESSION_ID)
+            ? SIDE_SESSION_ID
+            : sessions.length
+              ? "all"
+              : "all";
 
   const visibleSessions = activeSessionId === "all" ? sessions : sessions.filter((s) => s.sessionId === activeSessionId);
 
   /** Every placed critique, keyed by company:slug:variant. */
   const placedByKey = useMemo(() => {
     const out: Record<string, PlacedCritique[]> = {};
-    if (companyId !== "interact-ai") return out;
-    for (const meta of CASE_STUDY_META) {
-      for (const variantId of ["v1", "v2", "v3", "v4"] as VariantId[]) {
-        out[docKey(companyId, meta.slug, variantId)] = [];
+    const company = getCompany(companyId);
+    if (!company.ready) return out;
+    for (const meta of company.cases) {
+      for (const variant of company.variants) {
+        out[docKey(companyId, meta.slug, variant.id)] = [];
       }
     }
     for (const session of sessions) {
@@ -327,7 +390,7 @@ export function useCritiques(companyId: CompanyId) {
   const unmatchedCount = sessions.reduce(
     (n, s) =>
       n +
-      s.items.filter((it) => companyId === "interact-ai" && !getCaseStudy(companyId, it.caseStudySlug, it.variantId)).length,
+      s.items.filter((it) => getCompany(companyId).ready && !getCaseStudy(companyId, it.caseStudySlug, it.variantId)).length,
     0,
   );
 
@@ -356,8 +419,8 @@ export function useCritiques(companyId: CompanyId) {
       writeJson(K_IMPORTED, { sessions: next });
       return next;
     });
-    setView((v) => (v.session === sessionId ? { ...v, session: SESSION_2_ID } : v));
-  }, []);
+    setView((v) => (v.session === sessionId ? { ...v, session: companyId === "side-projects" ? SIDE_SESSION_ID : SESSION_2_ID } : v));
+  }, [companyId]);
 
   const toggleInclude = useCallback((uid: string, value: boolean) => {
     setInclude((prev) => {

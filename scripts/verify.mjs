@@ -39,20 +39,45 @@ function plainBlocks(raw) {
     .split(/\n\s*\n/)
     .map((b) => b.trim())
     .filter(Boolean)
-    .flatMap((b) => b.split("\n").map((line) => line.trim()).filter(Boolean))
-    .map((b) => {
+    .flatMap((block) => {
+      const comment = block.match(/^<!--([\s\S]*?)-->$/);
+      if (comment) return comment[1].trim() ? [norm(comment[1])] : [];
+      return block.split("\n").map((line) => line.trim()).filter(Boolean);
+    })
+    .flatMap((b) => {
+      if (/^```/.test(b) || /^---+$/.test(b) || /^\|?\s*:?-{3,}/.test(b)) return [];
+      if (b.startsWith("|")) {
+        return b
+          .split("|")
+          .map((cell) => cell.trim())
+          .filter(Boolean)
+          .map((cell) =>
+            norm(
+              cell
+                .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+                .replace(/\*\*([^*]+)\*\*/g, "$1")
+                .replace(/\*([^*]+)\*/g, "$1")
+                .replace(/`([^`]+)`/g, "$1"),
+            ),
+          );
+      }
       const c = b.match(/^<!--([\s\S]*?)-->$/);
-      if (c) return norm(c[1]);
-      return norm(
-        b
-          .replace(/^#{1,6}\s+/, "")
-          .replace(/^[-*]\s+/, "")
-          .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-          .replace(/\*\*([^*]+)\*\*/g, "$1")
-          .replace(/\*([^*]+)\*/g, "$1")
-          .replace(/`([^`]+)`/g, "$1"),
-      );
-    });
+      if (c) return [norm(c[1])];
+      return [
+        norm(
+          b
+            .replace(/^#{1,6}\s+/, "")
+            .replace(/^>\s?/, "")
+            .replace(/^[-*]\s+/, "")
+            .replace(/^\d+\.\s+/, "")
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+            .replace(/\*\*([^*]+)\*\*/g, "$1")
+            .replace(/\*([^*]+)\*/g, "$1")
+            .replace(/`([^`]+)`/g, "$1"),
+        ),
+      ];
+    })
+    .filter(Boolean);
 }
 
 function inOrder(haystack, blocks) {
@@ -387,6 +412,83 @@ await page.setViewportSize({ width: 1100, height: 860 });
 await page.waitForTimeout(300);
 check(!(await page.locator(".margin").evaluate((el) => el.classList.contains("is-open"))), "margin collapses into a drawer below 1280px");
 await page.setViewportSize({ width: 1440, height: 900 });
+
+console.log("\n11. Side Projects");
+const side = JSON.parse(fs.readFileSync(path.join(ROOT, "src/data/critique-side-projects.json"), "utf8"));
+const SIDE_SLUGS = ["interview-copilot", "shopify-widgets", "analytics-lab", "mascot-studio", "gradient-builder"];
+const SIDE_VARIANTS = ["v1-showcase-story", "v2-builder-teardown", "v3-craft-essay"];
+await click(page.getByRole("tab", { name: "Side Projects" }));
+await page.waitForSelector(".article .prose");
+check(page.url().includes("#/side-projects/"), "Side Projects tab opens the side-projects route");
+check((await page.locator(".company-switch__btn.is-active").textContent()) === "Side Projects", "Side Projects is the active company");
+check((await page.locator(".switcher__tab").count()) === 5, "Side Projects shows all 5 projects");
+check((await page.locator(".variant-pill").count()) === 3, "Side Projects shows 3 variant pills");
+
+for (const slug of SIDE_SLUGS) {
+  for (const variant of SIDE_VARIANTS) {
+    await page.goto(`${BASE}#/side-projects/${slug}/${variant}`, { waitUntil: "networkidle" });
+    await page.waitForSelector(".article .prose");
+    const raw = fs.readFileSync(path.join(ROOT, "src/content/side-projects", slug, `${variant}.md`), "utf8");
+    const text = norm(await page.locator(".article").evaluate((el) => el.textContent));
+    const missing = inOrder(text, plainBlocks(raw));
+    check(missing.length === 0, `${slug}/${variant}: renders verbatim${missing.length ? ` — missing: ${missing.join(" | ")}` : ""}`);
+  }
+}
+
+if (!(await page.locator(".toggle.is-on").count())) await click(page.locator(".toggle"));
+await click(page.getByRole("tab", { name: /^All/ }));
+let sidePlaced = 0;
+let sideWarns = 0;
+for (const slug of SIDE_SLUGS) {
+  for (const variant of SIDE_VARIANTS) {
+    await page.goto(`${BASE}#/side-projects/${slug}/${variant}`, { waitUntil: "networkidle" });
+    await page.waitForSelector(".article .prose");
+    await page.waitForTimeout(150);
+    const project = side.projects.find((p) => p.slug === slug);
+    const items = project.variants.find((v) => v.variant_id === variant).inline_comments;
+    const cards = await page.locator(".card--ai").count();
+    const warns = await page.locator(".card--ai .card__warn").count();
+    const marked = await page.evaluate(() => new Set([...document.querySelectorAll("mark.hl--ai")].map((m) => m.dataset.crit)).size);
+    sidePlaced += cards;
+    sideWarns += warns;
+    check(cards === items.length && warns === 0, `${slug}/${variant}: ${marked}/${items.length} quotes highlighted, ${cards} cards, ${warns} warnings`);
+  }
+}
+check(sidePlaced === 84, `all 84 Side Projects critiques place (${sidePlaced})`);
+check(sideWarns === 0, `Side Projects quote-match warnings: ${sideWarns}`);
+
+await page.goto(`${BASE}#/side-projects/interview-copilot/v2-builder-teardown`, { waitUntil: "networkidle" });
+await page.waitForSelector(".article .prose");
+await click(page.getByRole("button", { name: "Rankings" }));
+await page.waitForSelector(".rankings");
+check((await page.locator(".rank-row").count()) === 3, "Side Projects rankings list 3 variants");
+check((await page.locator(".rankings__lead").textContent()).includes("homepage (flagship)"), "Interview Copilot placement is shown");
+await click(page.getByRole("tab", { name: "Portfolio strategy" }));
+check((await page.locator(".rankings__note").first().textContent()).includes("Five side projects, fifteen drafts"), "Side Projects executive summary is shown");
+check((await page.getByRole("button", { name: "Open full critique report" }).count()) === 1, "full critique report is reachable");
+await page.keyboard.press("Escape");
+
+await page.goto(`${BASE}#/side-projects/interview-copilot/v1-showcase-story`, { waitUntil: "networkidle" });
+await page.waitForSelector(".article .prose");
+const sidePhrase = await page.evaluate(() => {
+  const text = document.querySelector(".article .prose")?.textContent ?? "";
+  return text.replace(/\s+/g, " ").trim().slice(40, 90);
+});
+check(sidePhrase.length > 10, "Side Projects article has selectable text");
+
+await click(page.getByRole("tab", { name: "WizCommerce" }));
+await page.waitForSelector(".placeholder");
+check((await page.locator(".placeholder").textContent()).includes("WizCommerce case studies"), "WizCommerce placeholder still works after Side Projects");
+await click(page.getByRole("tab", { name: "Interact AI" }));
+await page.waitForSelector(".article .prose");
+check(page.url().includes("#/interact-ai/"), "switching back to Interact AI restores the reader");
+await page.goto(`${BASE}#/interact-ai/${SLUGS[0]}/v1`, { waitUntil: "networkidle" });
+await click(page.locator(".session-btn"));
+await click(page.getByRole("menuitemradio", { name: /Session 2/ }));
+if (!(await page.locator(".toggle.is-on").count())) await click(page.locator(".toggle"));
+await click(page.getByRole("tab", { name: /^All/ }));
+await page.waitForTimeout(200);
+check((await page.locator(".card--ai").count()) === 5, "Interact AI Session 2 critiques remain intact on case 01 v1");
 
 check(errors.length === 0, `no console errors${errors.length ? `: ${errors.join(" | ")}` : ""}`);
 

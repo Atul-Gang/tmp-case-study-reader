@@ -7,12 +7,11 @@ import { Toc } from "./components/Toc";
 import { TopBar } from "./components/TopBar";
 import { Confirm, SelectionPopover, Sheet, type PopoverState } from "./components/ui";
 import {
-  CASE_STUDY_META,
   COMPANIES,
   DEFAULT_COMPANY_ID,
-  SUITE_NOTES_HTML,
   getCaseStudy,
   getCompany,
+  isCompanyId,
   rankBadge,
   rankingFor,
   winnerVariant,
@@ -42,7 +41,7 @@ function parseHash(hash: string): RouteState {
     const slug = company.cases[0]?.slug ?? null;
     return { companyId: company.id, slug, variantId: slug ? resolveVariant(company.id, slug) : null };
   }
-  if (parts[0] === "interact-ai" || parts[0] === "wizcommerce") {
+  if (isCompanyId(parts[0])) {
     const company = getCompany(parts[0]);
     if (!company.ready) return { companyId: company.id, slug: null, variantId: null };
     const slugMatch = company.cases.find((c) => c.slug === parts[1] || c.num === parts[1] || c.num === parts[1]?.padStart(2, "0"));
@@ -129,6 +128,7 @@ export function App() {
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [rankingsOpen, setRankingsOpen] = useState(false);
   const [rankingsMode, setRankingsMode] = useState<"case" | "portfolio">("case");
+  const [reportOpen, setReportOpen] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const pendingRef = useRef<PendingSelection | null>(null);
@@ -599,13 +599,18 @@ export function App() {
         }}
       />
 
-      <Sheet open={suiteOpen} onClose={() => setSuiteOpen(false)} eyebrow="Suite Notes · README.md" title="Interact AI case study suite">
+      <Sheet
+        open={suiteOpen}
+        onClose={() => setSuiteOpen(false)}
+        eyebrow={company.id === "side-projects" ? "Suite Notes · VARIANTS-INDEX.md" : "Suite Notes · README.md"}
+        title={company.id === "side-projects" ? "Side Projects variants" : "Interact AI case study suite"}
+      >
         <div
           className="prose prose--notes"
           onClick={(e) => {
             if ((e.target as HTMLElement).closest("a[data-case-link]")) setSuiteOpen(false);
           }}
-          dangerouslySetInnerHTML={{ __html: SUITE_NOTES_HTML }}
+          dangerouslySetInnerHTML={{ __html: company.notesHtml ?? "" }}
         />
       </Sheet>
 
@@ -627,7 +632,25 @@ export function App() {
             if (cs) go(company.id, cs.slug, id);
             setRankingsOpen(false);
           }}
+          onOpenReport={
+            company.reportHtml
+              ? () => {
+                  setRankingsOpen(false);
+                  setReportOpen(true);
+                }
+              : undefined
+          }
         />
+      </Sheet>
+
+      <Sheet
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        eyebrow="Critique report · critique-side-projects-report.md"
+        title="Side Projects critique report"
+        wide
+      >
+        <div className="prose prose--notes" dangerouslySetInnerHTML={{ __html: company.reportHtml ?? "" }} />
       </Sheet>
 
       <Sheet
@@ -650,7 +673,15 @@ export function App() {
                       : new Date(s.createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
                   </span>
                 )}
-                <span>{s.source === "imported" ? "Imported" : s.sessionId === "session-2-multivariant" ? "src/data/critique-session-2-variants.json" : "src/data/critique-sessions.json"}</span>
+                <span>
+                  {s.source === "imported"
+                    ? "Imported"
+                    : s.sessionId === "session-2-multivariant"
+                      ? "src/data/critique-session-2-variants.json"
+                      : s.sessionId === "side-projects-critique"
+                        ? "src/data/critique-side-projects.json"
+                        : "src/data/critique-sessions.json"}
+                </span>
               </div>
               <div className="summary__body">
                 {(s.summary || "No summary provided.").split(/\n{2,}/).map((para, i) => (
@@ -666,8 +697,8 @@ export function App() {
               </div>
               <table className="summary__table">
                 <tbody>
-                  {CASE_STUDY_META.map((c) => {
-                    const variantId = variantBySlug[c.slug] ?? "v1";
+                  {company.cases.map((c) => {
+                    const variantId = variantBySlug[c.slug] ?? company.variants[0]?.id ?? "v1";
                     const n = s.items.filter(
                       (i) => i.caseStudySlug === c.slug && (s.sessionId === "session-01" ? i.variantId === "v1" : i.variantId === variantId),
                     ).length;

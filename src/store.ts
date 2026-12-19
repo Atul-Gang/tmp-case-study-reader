@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { TextAnchor } from "./anchor";
 import type { CompanyId, VariantId } from "./content";
-import { CASE_STUDY_META, docKey } from "./content";
+import { CASE_STUDY_META, docKey, getCompany } from "./content";
 
 export type CommentKind = "inline" | "section";
 
@@ -53,9 +53,10 @@ function readKey(companyId: CompanyId, slug: string, variantId: VariantId): Revi
 
 function readAll(companyId: CompanyId): CommentsByKey {
   const out: CommentsByKey = {};
-  for (const meta of CASE_STUDY_META) {
-    for (const v of ["v1", "v2", "v3", "v4"] as VariantId[]) {
-      out[docKey(companyId, meta.slug, v)] = readKey(companyId, meta.slug, v);
+  const company = getCompany(companyId);
+  for (const meta of company.cases) {
+    for (const variant of company.variants) {
+      out[docKey(companyId, meta.slug, variant.id)] = readKey(companyId, meta.slug, variant.id);
     }
   }
   return out;

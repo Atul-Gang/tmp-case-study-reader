@@ -147,7 +147,7 @@ export function Article(props: ArticleProps) {
           <section key={`${cs.slug}-${section.slug}`} className="sec" data-section-index={section.index} id={section.slug}>
             {section.isOpening ? (
               <div className="kicker" data-sec-head={section.slug}>
-                <span className="kicker__num">Case Study {cs.num}</span>
+                <span className="kicker__num">{cs.companyId === "side-projects" ? "Side Project" : "Case Study"} {cs.num}</span>
                 <span className="kicker__rule" aria-hidden="true" />
                 <span className="kicker__path">
                   {cs.variantId} · {cs.sourcePath}
