@@ -2,35 +2,80 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { anchorFromRange, locate, quoteFor, type TextAnchor } from "./anchor";
 import { Article } from "./components/Article";
 import { Margin, type MarginFilter } from "./components/Margin";
+import { RankingsPanel } from "./components/Rankings";
 import { Toc } from "./components/Toc";
 import { TopBar } from "./components/TopBar";
 import { Confirm, SelectionPopover, Sheet, type PopoverState } from "./components/ui";
-import { CASE_STUDIES, RAW_SOURCES, SUITE_NOTES_HTML } from "./content";
+import {
+  CASE_STUDY_META,
+  COMPANIES,
+  DEFAULT_COMPANY_ID,
+  SUITE_NOTES_HTML,
+  getCaseStudy,
+  getCompany,
+  rankBadge,
+  rankingFor,
+  winnerVariant,
+  type CompanyId,
+  type VariantId,
+} from "./content";
 import { SEVERITY_LABEL, SEVERITY_ORDER, useCritiques } from "./critiques";
 import revision from "./data/revision.json";
 import { buildAllExport, buildCaseExport, copyText, downloadMarkdown } from "./exportMd";
+import { readCompanyId, resolveVariant, writeCompanyId, writeVariant } from "./prefs";
 import { sectionText } from "./sectionText";
 import { useComments, type Draft } from "./store";
 
-function slugFromHash(hash: string): string {
-  const key = decodeURIComponent(hash.replace(/^#\/?/, "")).split("/")[0];
-  const match = CASE_STUDIES.find((cs) => cs.slug === key || cs.num === key || cs.num === key.padStart(2, "0"));
-  return (match ?? CASE_STUDIES[0]).slug;
+interface RouteState {
+  companyId: CompanyId;
+  slug: string | null;
+  variantId: VariantId | null;
+}
+
+function parseHash(hash: string): RouteState {
+  const parts = decodeURIComponent(hash.replace(/^#\/?/, ""))
+    .split("/")
+    .filter(Boolean);
+  const storedCompany = readCompanyId();
+  if (!parts.length) {
+    const company = getCompany(storedCompany);
+    const slug = company.cases[0]?.slug ?? null;
+    return { companyId: company.id, slug, variantId: slug ? resolveVariant(company.id, slug) : null };
+  }
+  if (parts[0] === "interact-ai" || parts[0] === "wizcommerce") {
+    const company = getCompany(parts[0]);
+    if (!company.ready) return { companyId: company.id, slug: null, variantId: null };
+    const slugMatch = company.cases.find((c) => c.slug === parts[1] || c.num === parts[1] || c.num === parts[1]?.padStart(2, "0"));
+    const slug = (slugMatch ?? company.cases[0]).slug;
+    return { companyId: company.id, slug, variantId: resolveVariant(company.id, slug, parts[2]) };
+  }
+  const company = getCompany(DEFAULT_COMPANY_ID);
+  const slugMatch = company.cases.find((c) => c.slug === parts[0] || c.num === parts[0] || c.num === parts[0].padStart(2, "0"));
+  const slug = (slugMatch ?? company.cases[0]).slug;
+  return { companyId: company.id, slug, variantId: resolveVariant(company.id, slug, parts[1]) };
+}
+
+function routeHash(route: RouteState): string {
+  if (!route.slug || !route.variantId) return `#/${route.companyId}`;
+  return `#/${route.companyId}/${route.slug}/${route.variantId}`;
 }
 
 function useRoute() {
-  const [slug, setSlug] = useState(() => slugFromHash(window.location.hash));
+  const [route, setRoute] = useState<RouteState>(() => parseHash(window.location.hash));
   useEffect(() => {
     const sync = () => {
-      const next = slugFromHash(window.location.hash);
-      if (window.location.hash !== `#/${next}`) history.replaceState(null, "", `#/${next}`);
-      setSlug(next);
+      const next = parseHash(window.location.hash);
+      const hash = routeHash(next);
+      if (window.location.hash !== hash) history.replaceState(null, "", hash);
+      writeCompanyId(next.companyId);
+      if (next.slug && next.variantId) writeVariant(next.companyId, next.slug, next.variantId);
+      setRoute(next);
     };
     sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
-  return slug;
+  return route;
 }
 
 function useMedia(query: string) {
@@ -58,10 +103,19 @@ interface PendingSelection {
 }
 
 export function App() {
-  const slug = useRoute();
-  const cs = CASE_STUDIES.find((c) => c.slug === slug)!;
-  const { bySlug, add, edit, remove, clear } = useComments();
-  const crit = useCritiques();
+  const route = useRoute();
+  const company = getCompany(route.companyId);
+  const variantBySlug = useMemo(() => {
+    const out: Record<string, VariantId> = {};
+    for (const meta of company.cases) out[meta.slug] = resolveVariant(company.id, meta.slug);
+    if (route.slug && route.variantId) out[route.slug] = route.variantId;
+    return out;
+  }, [company, route.slug, route.variantId]);
+
+  const cs =
+    company.ready && route.slug && route.variantId ? getCaseStudy(company.id, route.slug, route.variantId) : null;
+  const { commentsFor, add, edit, remove, clear } = useComments(company.id);
+  const crit = useCritiques(company.id);
   const isWide = useMedia("(min-width: 1280px)");
 
   const [marginOpen, setMarginOpen] = useState(isWide);
@@ -73,31 +127,47 @@ export function App() {
   const [popover, setPopover] = useState<PopoverState | null>(null);
   const [suiteOpen, setSuiteOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [rankingsOpen, setRankingsOpen] = useState(false);
+  const [rankingsMode, setRankingsMode] = useState<"case" | "portfolio">("case");
   const [confirmClear, setConfirmClear] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const pendingRef = useRef<PendingSelection | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const toastTimer = useRef<number>();
 
-  const comments = bySlug[slug] ?? [];
-  const critiques = crit.visibleBySlug(slug);
+  const comments = cs ? commentsFor(cs.slug, cs.variantId) : [];
+  const critiques = cs ? crit.visibleFor(cs.slug, cs.variantId) : [];
 
   useEffect(() => setMarginOpen(isWide), [isWide]);
 
   useEffect(() => {
-    document.title = `${cs.num} · ${cs.title} — Interact AI review`;
+    document.title = cs
+      ? `${cs.num} · ${cs.variantId} · ${cs.title} — ${company.name} review`
+      : `${company.name} — Portfolio reader`;
     window.scrollTo({ top: 0 });
     setDraft(null);
     setActiveId(null);
     setPopover(null);
     setActiveSection(0);
-  }, [cs]);
+  }, [cs, company.name]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(null), 2600);
   }, []);
+
+  const go = (companyId: CompanyId, slug?: string | null, variantId?: VariantId | null) => {
+    const companyNext = getCompany(companyId);
+    writeCompanyId(companyId);
+    if (!companyNext.ready || !slug) {
+      window.location.hash = `#/${companyId}`;
+      return;
+    }
+    const variant = variantId ?? resolveVariant(companyId, slug);
+    writeVariant(companyId, slug, variant);
+    window.location.hash = `#/${companyId}/${slug}/${variant}`;
+  };
 
   const numbers = useMemo(() => {
     const m = new Map<string, string>();
@@ -108,6 +178,7 @@ export function App() {
 
   const orphans = useMemo(() => {
     const s = new Set<string>();
+    if (!cs) return s;
     for (const c of comments) {
       if (c.kind === "inline" && c.anchor && !locate(sectionText(cs, c.sectionIndex), c.anchor)) s.add(c.id);
     }
@@ -115,11 +186,16 @@ export function App() {
   }, [comments, cs]);
 
   const counts = useMemo(
-    () => Object.fromEntries(CASE_STUDIES.map((c) => [c.slug, bySlug[c.slug]?.length ?? 0])),
-    [bySlug],
+    () => Object.fromEntries(company.cases.map((c) => [c.slug, commentsFor(c.slug, variantBySlug[c.slug] ?? "v1").length])),
+    [company.cases, commentsFor, variantBySlug],
   );
-  const aiCounts = Object.fromEntries(CASE_STUDIES.map((c) => [c.slug, crit.visibleBySlug(c.slug).length]));
-  const includedAll = CASE_STUDIES.reduce((n, c) => n + crit.includedBySlug(c.slug).length, 0);
+  const aiCounts = Object.fromEntries(
+    company.cases.map((c) => [c.slug, crit.visibleFor(c.slug, variantBySlug[c.slug] ?? "v1").length]),
+  );
+  const includedAll = company.cases.reduce(
+    (n, c) => n + crit.includedFor(c.slug, variantBySlug[c.slug] ?? "v1").length,
+    0,
+  );
 
   const sectionCounts = useMemo(() => {
     const m = new Map<number, number>();
@@ -129,7 +205,6 @@ export function App() {
   const sectionAiCounts = new Map<number, number>();
   critiques.forEach((p) => sectionAiCounts.set(p.sectionIndex, (sectionAiCounts.get(p.sectionIndex) ?? 0) + 1));
 
-  // Selection → "Highlight & Comment" popover.
   useEffect(() => {
     let raf = 0;
     const evaluate = () => {
@@ -169,7 +244,7 @@ export function App() {
       const rects = r.getClientRects();
       const first = rects[0] ?? r.getBoundingClientRect();
       const box = r.getBoundingClientRect();
-      const topLimit = 104;
+      const topLimit = 148;
       const below = first.top - 48 < topLimit;
       const x = Math.min(window.innerWidth - 110, Math.max(110, below ? box.left + box.width / 2 : first.left + first.width / 2));
       const y = below ? Math.min(window.innerHeight - 56, Math.max(topLimit, box.bottom + 10)) : first.top - 10;
@@ -207,7 +282,6 @@ export function App() {
     };
   }, []);
 
-  // Scroll spy for the contents rail.
   useEffect(() => {
     let raf = 0;
     const onScroll = () => {
@@ -236,7 +310,7 @@ export function App() {
 
   const startInline = () => {
     const pending = pendingRef.current;
-    if (!pending) return;
+    if (!pending || !cs) return;
     const section = cs.sections.find((s) => s.slug === pending.sectionSlug);
     if (!section) return;
     setDraft({
@@ -257,6 +331,7 @@ export function App() {
   };
 
   const startSection = (index: number) => {
+    if (!cs) return;
     const section = cs.sections[index];
     setDraft({
       caseSlug: cs.slug,
@@ -271,8 +346,8 @@ export function App() {
   };
 
   const saveDraft = (body: string) => {
-    if (!draft) return;
-    const c = add(draft, body);
+    if (!draft || !cs) return;
+    const c = add(draft, body, cs.variantId);
     setDraft(null);
     setActiveId(c.id);
     showToast(draft.kind === "inline" ? "Highlight saved" : "Section comment saved");
@@ -288,6 +363,7 @@ export function App() {
   };
 
   const revealInText = (id: string) => {
+    if (!cs) return;
     const esc = CSS.escape(id);
     const marks = Array.from(document.querySelectorAll(`.article mark[data-hl="${esc}"], .article mark[data-crit="${esc}"]`));
     if (marks.length) {
@@ -325,18 +401,30 @@ export function App() {
   };
 
   const jumpTo = (index: number) => {
+    if (!cs) return;
     const el = document.getElementById(cs.sections[index].slug);
     el?.scrollIntoView({ block: "start", behavior: "smooth" });
   };
 
-  const exportCurrent = () => buildCaseExport(cs, comments, crit.includedBySlug(slug));
-  const exportAll = () => buildAllExport(bySlug, crit.includedBySlug);
+  const currentDocuments = company.cases
+    .map((meta) => getCaseStudy(company.id, meta.slug, variantBySlug[meta.slug] ?? winnerVariant(company, meta.slug)))
+    .filter((d): d is NonNullable<typeof d> => !!d);
+
+  const exportCurrent = () => (cs ? buildCaseExport(company, cs, comments, crit.includedFor(cs.slug, cs.variantId)) : "");
+  const exportAll = () =>
+    buildAllExport(
+      company,
+      currentDocuments,
+      (doc) => commentsFor(doc.slug, doc.variantId),
+      (doc) => crit.includedFor(doc.slug, doc.variantId),
+    );
   const summarize = (n: number, extra: number) =>
     `${n} ${n === 1 ? "comment" : "comments"}${extra ? ` + ${extra} AI ${extra === 1 ? "critique" : "critiques"}` : ""}`;
 
   const onCopyCurrent = async () => {
+    if (!cs) return;
     const ok = await copyText(exportCurrent());
-    showToast(ok ? `Copied for Astra · ${summarize(comments.length, crit.includedBySlug(slug).length)}` : "Couldn’t access the clipboard");
+    showToast(ok ? `Copied for Astra · ${summarize(comments.length, crit.includedFor(cs.slug, cs.variantId).length)}` : "Couldn’t access the clipboard");
   };
   const onCopyAll = async () => {
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
@@ -344,12 +432,15 @@ export function App() {
     showToast(ok ? `Copied all 4 · ${summarize(total, includedAll)}` : "Couldn’t access the clipboard");
   };
   const onDownloadCurrent = () => {
-    downloadMarkdown(`astra-feedback-${cs.slug}.md`, exportCurrent());
-    showToast(`Downloaded astra-feedback-${cs.slug}.md`);
+    if (!cs) return;
+    const name = `astra-feedback-${company.id}-${cs.slug}-${cs.variantId}.md`;
+    downloadMarkdown(name, exportCurrent());
+    showToast(`Downloaded ${name}`);
   };
   const onDownloadAll = () => {
-    downloadMarkdown("astra-feedback-all-case-studies.md", exportAll());
-    showToast("Downloaded astra-feedback-all-case-studies.md");
+    const name = `astra-feedback-${company.id}-all-case-studies.md`;
+    downloadMarkdown(name, exportAll());
+    showToast(`Downloaded ${name}`);
   };
 
   const onImportFile = async (file: File) => {
@@ -365,21 +456,39 @@ export function App() {
 
   const summarySessions = crit.activeSession ? [crit.activeSession] : crit.sessions;
   const drawer = !isWide;
+  const ranking = cs ? rankingFor(company, cs.slug) ?? null : null;
 
   return (
-    <div className={`app ${marginOpen && !drawer ? "app--margin" : ""} ${crit.on ? "app--ai" : ""}`}>
+    <div
+      className={`app ${marginOpen && !drawer && cs ? "app--margin" : ""} ${crit.on ? "app--ai" : ""} ${cs ? "" : "app--placeholder"}`}
+    >
       <TopBar
-        cases={CASE_STUDIES}
+        companies={COMPANIES}
+        company={company}
+        cases={company.cases}
         current={cs}
+        variants={company.variants}
+        currentVariant={cs?.variantId ?? null}
+        variantBySlug={variantBySlug}
+        rankFor={(variantId) => (cs ? rankBadge(company, cs.slug, variantId) : undefined)}
         counts={counts}
         aiCounts={aiCounts}
         revisionLabel={revision.label}
         currentCount={comments.length}
-        includedCritiques={{ current: crit.includedBySlug(slug).length, all: includedAll }}
+        includedCritiques={{ current: cs ? crit.includedFor(cs.slug, cs.variantId).length : 0, all: includedAll }}
         marginOpen={marginOpen}
         critiquesOn={crit.on}
         sessions={crit.sessions}
         activeSessionId={crit.activeSessionId}
+        onSelectCompany={(id) => {
+          const next = getCompany(id);
+          go(id, next.cases[0]?.slug ?? null, next.cases[0] ? resolveVariant(id, next.cases[0].slug) : null);
+        }}
+        onSelectVariant={(id) => cs && go(company.id, cs.slug, id)}
+        onShowRankings={() => {
+          setRankingsMode(cs ? "case" : "portfolio");
+          setRankingsOpen(true);
+        }}
         onToggleCritiques={(on) => {
           crit.setOn(on);
           if (!on) setFilter("all");
@@ -400,70 +509,80 @@ export function App() {
         onDownloadAll={onDownloadAll}
       />
 
-      <div className="layout">
-        <aside className="rail">
-          <Toc
-            cs={cs}
-            activeIndex={activeSection}
-            counts={sectionCounts}
-            aiCounts={sectionAiCounts}
-            words={wordCount(RAW_SOURCES[cs.slug])}
-            onJump={jumpTo}
-          />
-        </aside>
+      {!cs ? (
+        <main className="placeholder" id="main">
+          <div className="placeholder__card">
+            <div className="eyebrow">{company.name}</div>
+            <h1>{company.name}</h1>
+            <p>{company.placeholder}</p>
+          </div>
+        </main>
+      ) : (
+        <div className="layout">
+          <aside className="rail">
+            <Toc
+              cs={cs}
+              activeIndex={activeSection}
+              counts={sectionCounts}
+              aiCounts={sectionAiCounts}
+              words={wordCount(cs.raw)}
+              onJump={jumpTo}
+            />
+          </aside>
 
-        <main className="reading" id="main">
-          <Article
-            key={cs.slug}
+          <main className="reading" id="main">
+            <Article
+              key={`${cs.slug}-${cs.variantId}`}
+              cs={cs}
+              comments={comments}
+              critiques={critiques}
+              numbers={numbers}
+              draft={draft}
+              activeId={activeId}
+              onMarkClick={onMarkClick}
+              onSectionComment={startSection}
+              onShowSectionNotes={onShowSectionNotes}
+            />
+          </main>
+
+          {drawer && marginOpen && <div className="scrim" onClick={() => setMarginOpen(false)} />}
+          <Margin
             cs={cs}
             comments={comments}
             critiques={critiques}
+            critiquesOn={crit.on}
+            hasSessions={crit.sessions.length > 0}
+            showSessionLabel={crit.activeSessionId === "all" && crit.sessions.length > 1}
+            included={crit.include}
             numbers={numbers}
+            orphans={orphans}
             draft={draft}
             activeId={activeId}
-            onMarkClick={onMarkClick}
-            onSectionComment={startSection}
-            onShowSectionNotes={onShowSectionNotes}
+            flashSection={flashSection}
+            filter={filter}
+            open={marginOpen}
+            drawer={drawer}
+            onFilter={setFilter}
+            onClose={() => setMarginOpen(false)}
+            onSaveDraft={saveDraft}
+            onCancelDraft={() => setDraft(null)}
+            onEdit={(id, body) => {
+              edit(cs.slug, cs.variantId, id, body);
+              showToast("Comment updated");
+            }}
+            onDelete={(id) => {
+              remove(cs.slug, cs.variantId, id);
+              if (activeId === id) setActiveId(null);
+              showToast("Comment deleted");
+            }}
+            onSelect={selectCard}
+            onClearAll={() => setConfirmClear(true)}
+            onToggleInclude={crit.toggleInclude}
+            onIncludeMany={crit.setIncludeMany}
+            onImport={() => fileRef.current?.click()}
           />
-        </main>
-
-        {drawer && marginOpen && <div className="scrim" onClick={() => setMarginOpen(false)} />}
-        <Margin
-          cs={cs}
-          comments={comments}
-          critiques={critiques}
-          critiquesOn={crit.on}
-          hasSessions={crit.sessions.length > 0}
-          showSessionLabel={crit.activeSessionId === "all" && crit.sessions.length > 1}
-          included={crit.include}
-          numbers={numbers}
-          orphans={orphans}
-          draft={draft}
-          activeId={activeId}
-          flashSection={flashSection}
-          filter={filter}
-          open={marginOpen}
-          drawer={drawer}
-          onFilter={setFilter}
-          onClose={() => setMarginOpen(false)}
-          onSaveDraft={saveDraft}
-          onCancelDraft={() => setDraft(null)}
-          onEdit={(id, body) => {
-            edit(slug, id, body);
-            showToast("Comment updated");
-          }}
-          onDelete={(id) => {
-            remove(slug, id);
-            if (activeId === id) setActiveId(null);
-            showToast("Comment deleted");
-          }}
-          onSelect={selectCard}
-          onClearAll={() => setConfirmClear(true)}
-          onToggleInclude={crit.toggleInclude}
-          onIncludeMany={crit.setIncludeMany}
-          onImport={() => fileRef.current?.click()}
-        />
-      </div>
+        </div>
+      )}
 
       <SelectionPopover state={popover} onActivate={startInline} />
 
@@ -491,6 +610,27 @@ export function App() {
       </Sheet>
 
       <Sheet
+        open={rankingsOpen}
+        onClose={() => setRankingsOpen(false)}
+        eyebrow="Opus 5.5 · variant rankings"
+        title={rankingsMode === "portfolio" ? `${company.name} portfolio` : cs ? `Case Study ${cs.num}` : "Variant rankings"}
+        wide
+      >
+        <RankingsPanel
+          company={company}
+          ranking={ranking}
+          portfolio={company.portfolioPick}
+          currentVariant={cs?.variantId ?? null}
+          mode={rankingsMode}
+          onMode={setRankingsMode}
+          onPickVariant={(id) => {
+            if (cs) go(company.id, cs.slug, id);
+            setRankingsOpen(false);
+          }}
+        />
+      </Sheet>
+
+      <Sheet
         open={summaryOpen}
         onClose={() => setSummaryOpen(false)}
         eyebrow="AI critique · executive summary"
@@ -503,8 +643,14 @@ export function App() {
               {summarySessions.length > 1 && <h3 className="summary__label">{s.label}</h3>}
               <div className="summary__meta">
                 {s.reviewer && <span>{s.reviewer}</span>}
-                {s.createdAt && <span>{new Date(s.createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</span>}
-                <span>{s.source === "imported" ? "Imported" : "src/data/critique-sessions.json"}</span>
+                {s.createdAt && (
+                  <span>
+                    {Number.isNaN(Date.parse(s.createdAt))
+                      ? s.createdAt
+                      : new Date(s.createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+                  </span>
+                )}
+                <span>{s.source === "imported" ? "Imported" : s.sessionId === "session-2-multivariant" ? "src/data/critique-session-2-variants.json" : "src/data/critique-sessions.json"}</span>
               </div>
               <div className="summary__body">
                 {(s.summary || "No summary provided.").split(/\n{2,}/).map((para, i) => (
@@ -520,14 +666,17 @@ export function App() {
               </div>
               <table className="summary__table">
                 <tbody>
-                  {CASE_STUDIES.map((c) => {
-                    const n = s.items.filter((i) => i.caseStudySlug === c.slug).length;
+                  {CASE_STUDY_META.map((c) => {
+                    const variantId = variantBySlug[c.slug] ?? "v1";
+                    const n = s.items.filter(
+                      (i) => i.caseStudySlug === c.slug && (s.sessionId === "session-01" ? i.variantId === "v1" : i.variantId === variantId),
+                    ).length;
                     return (
                       <tr key={c.slug}>
                         <td className="summary__num">{c.num}</td>
                         <td>
-                          <a href={`#/${c.slug}`} onClick={() => setSummaryOpen(false)}>
-                            {c.title}
+                          <a href={`#/${company.id}/${c.slug}/${variantId}`} onClick={() => setSummaryOpen(false)}>
+                            {getCaseStudy(company.id, c.slug, variantId)?.title ?? c.shortTitle}
                           </a>
                         </td>
                         <td className="summary__n">{n}</td>
@@ -549,21 +698,22 @@ export function App() {
 
       <Confirm
         open={confirmClear}
-        title={`Clear all comments on Case Study ${cs.num}?`}
+        title={`Clear all comments on Case Study ${cs?.num ?? ""} · ${cs?.variantId ?? ""}?`}
         body={
           <p>
-            This removes {comments.length} {comments.length === 1 ? "comment" : "comments"} and their highlights from “{cs.title}”. This
-            can’t be undone. AI critiques and other case studies are not affected.
+            This removes {comments.length} {comments.length === 1 ? "comment" : "comments"} and their highlights from “{cs?.title}”. This
+            can’t be undone. AI critiques and other variants are not affected.
           </p>
         }
         confirmLabel="Clear all"
         onCancel={() => setConfirmClear(false)}
         onConfirm={() => {
-          clear(slug);
+          if (!cs) return;
+          clear(cs.slug, cs.variantId);
           setConfirmClear(false);
           setDraft(null);
           setActiveId(null);
-          showToast(`Cleared all comments on ${cs.num}`);
+          showToast(`Cleared all comments on ${cs.num} · ${cs.variantId}`);
         }}
       />
 

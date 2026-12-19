@@ -22,8 +22,9 @@
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   --row1: 52px;
+  --rowv: 44px;
   --row2: 40px;
-  --top: calc(var(--row1) + var(--row2));
+  --top: calc(var(--row1) + var(--rowv) + var(--row2));
   --rail: 264px;
   --margin: 384px;
 }
@@ -230,10 +231,7 @@ a {
   background: var(--amber-2);
 }
 .wordmark__name {
-  font-family: var(--serif);
-  font-size: 19px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  display: none;
 }
 .wordmark__sub {
   font-family: var(--mono);
@@ -248,8 +246,10 @@ a {
 .switcher {
   display: flex;
   align-items: stretch;
+  flex: 1 1 auto;
+  min-width: 0;
   height: 100%;
-  margin-left: 8px;
+  margin-left: 4px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -364,6 +364,7 @@ a {
 
 .toggle {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   gap: 8px;
   cursor: pointer;
@@ -552,6 +553,9 @@ a {
 }
 .app--margin .layout {
   grid-template-columns: var(--rail) minmax(0, 1fr) var(--margin);
+}
+.app--placeholder {
+  --top: calc(var(--row1) + var(--row2));
 }
 
 .rail {
@@ -1957,6 +1961,256 @@ mark.hl--ai.pulse {
   transform: translate(-50%, 0);
 }
 
+/* ---------- Company, variants, rankings ---------- */
+
+.company-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: var(--paper-2);
+  flex-shrink: 0;
+}
+.company-switch__btn {
+  height: 26px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--stone);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.company-switch__btn.is-active {
+  background: var(--ink);
+  color: #fbf9f5;
+}
+
+.topbar__row--variants {
+  height: var(--rowv);
+  justify-content: space-between;
+  gap: 12px;
+  background: rgba(250, 248, 244, 0.9);
+}
+
+.variant-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.variant-switch::-webkit-scrollbar {
+  display: none;
+}
+.variant-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--hair);
+  background: var(--card);
+  color: var(--stone);
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.variant-pill:hover {
+  border-color: var(--hair-2);
+  color: var(--ink);
+}
+.variant-pill.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fbf9f5;
+}
+.variant-pill__badge {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  opacity: 0.82;
+}
+.variant-pill__win {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--terra);
+}
+.variant-pill.is-active .variant-pill__win {
+  color: var(--amber-2);
+}
+
+.placeholder {
+  min-height: calc(100vh - var(--top));
+  display: grid;
+  place-items: center;
+  padding: 48px 24px;
+}
+.placeholder__card {
+  width: min(560px, 100%);
+  padding: 36px 32px;
+  border: 1px solid var(--hair);
+  border-radius: 16px;
+  background: var(--card);
+}
+.placeholder__card h1 {
+  margin: 8px 0 12px;
+  font-family: var(--serif);
+  font-size: 36px;
+  font-weight: 450;
+}
+.placeholder__card p {
+  margin: 0;
+  color: var(--stone);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.rankings__tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.rankings__tabs button {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--hair);
+  background: var(--card);
+  color: var(--stone);
+  cursor: pointer;
+}
+.rankings__tabs button.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fbf9f5;
+}
+.rankings__lead,
+.rankings__empty {
+  color: var(--stone);
+  margin: 0 0 16px;
+}
+.rankings__list {
+  display: grid;
+  gap: 10px;
+}
+.rank-row {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: var(--card);
+  cursor: pointer;
+}
+.rank-row.is-active {
+  border-color: var(--ink);
+}
+.rank-row.is-winner {
+  background: #fffaf0;
+}
+.rank-row__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rank-row__place,
+.rank-row__score {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.rank-row__label {
+  font-weight: 600;
+}
+.rank-row__score {
+  margin-left: auto;
+}
+.rank-row__win {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--terra);
+}
+.rank-row__verdict {
+  margin: 8px 0 10px;
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.45;
+}
+.rank-row__dims {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.rank-row__dims dt {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--stone-2);
+}
+.rank-row__dims dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.rankings__note {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+}
+.rankings__note p {
+  margin: 8px 0 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.rankings__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.rankings__card {
+  padding: 14px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: var(--card);
+}
+.rankings__card h3 {
+  margin: 6px 0 10px;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 450;
+}
+.rankings__card ol {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.rankings__card li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  padding: 4px 0;
+  border-top: 1px solid var(--hair);
+}
+.rankings__card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--stone);
+  line-height: 1.5;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1560px) {
@@ -1965,8 +2219,14 @@ mark.hl--ai.pulse {
   }
 }
 
-@media (max-width: 1239px) {
+@media (max-width: 1400px) {
   .switcher__title {
+    display: none;
+  }
+}
+
+@media (max-width: 1239px) {
+  .topbar__actions .btn--ghost {
     display: none;
   }
 }
@@ -1996,6 +2256,16 @@ mark.hl--ai.pulse {
   .topbar__row {
     padding: 0 12px;
     gap: 8px;
+  }
+  .company-switch__btn {
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  .variant-pill__label {
+    font-size: 11px;
+  }
+  .rankings__grid {
+    grid-template-columns: minmax(0, 1fr);
   }
   .wordmark__name,
   .topbar__actions .btn--quiet,

@@ -1,9 +1,6 @@
 import MarkdownIt from "markdown-it";
 import readmeRaw from "./content/README.md?raw";
-import cs01 from "./content/01-designing-an-ai-product-demo.md?raw";
-import cs02 from "./content/02-we-were-timing-the-caller.md?raw";
-import cs03 from "./content/03-how-much-space-should-an-ai-guide-take-up.md?raw";
-import cs04 from "./content/04-one-conversation-multiple-interfaces.md?raw";
+import session2 from "./data/critique-session-2-variants.json";
 
 export interface Section {
   index: number;
@@ -14,22 +11,161 @@ export interface Section {
   html: string;
 }
 
-export interface CaseStudy {
+export type VariantId = "v1" | "v2" | "v3" | "v4";
+export type CompanyId = "interact-ai" | "wizcommerce";
+
+export interface VariantMeta {
+  id: VariantId;
+  label: string;
+  shortLabel: string;
+  folder: string;
+}
+
+export interface CaseStudyMeta {
   num: string;
   slug: string;
   file: string;
-  sourcePath: string;
-  title: string;
   shortTitle: string;
-  sections: Section[];
 }
 
-const SOURCES: { num: string; file: string; shortTitle: string; raw: string }[] = [
-  { num: "01", file: "01-designing-an-ai-product-demo.md", shortTitle: "Product demo", raw: cs01 },
-  { num: "02", file: "02-we-were-timing-the-caller.md", shortTitle: "Timing the caller", raw: cs02 },
-  { num: "03", file: "03-how-much-space-should-an-ai-guide-take-up.md", shortTitle: "Guide space", raw: cs03 },
-  { num: "04", file: "04-one-conversation-multiple-interfaces.md", shortTitle: "Many interfaces", raw: cs04 },
+export interface CaseStudy extends CaseStudyMeta {
+  companyId: CompanyId;
+  variantId: VariantId;
+  sourcePath: string;
+  title: string;
+  sections: Section[];
+  raw: string;
+}
+
+export interface RankedVariant {
+  rank: number;
+  variantId: VariantId;
+  variantLabel: string;
+  score: number;
+  verdict: string;
+  strongest: string;
+  weakness: string;
+  readerFit: string;
+}
+
+export interface CaseRanking {
+  caseStudyId: string;
+  caseStudyTitle: string;
+  winnerVariantId: VariantId;
+  overallRecommendation: string;
+  ordered: RankedVariant[];
+}
+
+export interface PortfolioPick {
+  recommendedStrategy: string;
+  summary: string;
+}
+
+export interface Company {
+  id: CompanyId;
+  name: string;
+  ready: boolean;
+  placeholder?: string;
+  cases: CaseStudyMeta[];
+  variants: VariantMeta[];
+  rankings: CaseRanking[];
+  portfolioPick: PortfolioPick | null;
+}
+
+export const VARIANTS: VariantMeta[] = [
+  { id: "v1", label: "v1 · Original", shortLabel: "v1", folder: "v1" },
+  { id: "v2", label: "v2 · Executive Teardown", shortLabel: "v2", folder: "v2" },
+  { id: "v3", label: "v3 · Craft Essay", shortLabel: "v3", folder: "v3" },
+  { id: "v4", label: "v4 · Build Log", shortLabel: "v4", folder: "v4" },
 ];
+
+export const CASE_STUDY_META: CaseStudyMeta[] = [
+  { num: "01", slug: "01-designing-an-ai-product-demo", file: "01-designing-an-ai-product-demo.md", shortTitle: "Product demo" },
+  { num: "02", slug: "02-we-were-timing-the-caller", file: "02-we-were-timing-the-caller.md", shortTitle: "Timing the caller" },
+  { num: "03", slug: "03-how-much-space-should-an-ai-guide-take-up", file: "03-how-much-space-should-an-ai-guide-take-up.md", shortTitle: "Guide space" },
+  { num: "04", slug: "04-one-conversation-multiple-interfaces", file: "04-one-conversation-multiple-interfaces.md", shortTitle: "Many interfaces" },
+];
+
+const RAW_MODULES = import.meta.glob("./content/interact-ai/*/*.md", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+
+function rawFor(variantId: VariantId, file: string): string {
+  const key = `./content/interact-ai/${variantId}/${file}`;
+  const raw = RAW_MODULES[key];
+  if (!raw) throw new Error(`Missing case study source: ${key}`);
+  return raw;
+}
+
+function asVariantId(v: string): VariantId {
+  return v === "v2" || v === "v3" || v === "v4" ? v : "v1";
+}
+
+const INTERACT_RANKINGS: CaseRanking[] = session2.rankings.map((r) => ({
+  caseStudyId: r.case_study_id,
+  caseStudyTitle: r.case_study_title,
+  winnerVariantId: asVariantId(r.winner_variant_id),
+  overallRecommendation: r.overall_recommendation,
+  ordered: r.ordered_ranking.map((row) => ({
+    rank: row.rank,
+    variantId: asVariantId(row.variant_id),
+    variantLabel: row.variant_label,
+    score: row.score_out_of_10,
+    verdict: row.verdict_one_liner,
+    strongest: row.strongest_dimension,
+    weakness: row.biggest_weakness,
+    readerFit: row.best_reader_fit,
+  })),
+}));
+
+export const COMPANIES: Company[] = [
+  {
+    id: "interact-ai",
+    name: "Interact AI",
+    ready: true,
+    cases: CASE_STUDY_META,
+    variants: VARIANTS,
+    rankings: INTERACT_RANKINGS,
+    portfolioPick: {
+      recommendedStrategy: session2.portfolio_level_pick.recommended_strategy,
+      summary: session2.portfolio_level_pick.summary,
+    },
+  },
+  {
+    id: "wizcommerce",
+    name: "WizCommerce",
+    ready: false,
+    placeholder: "WizCommerce case studies & multi-variant critiques will load here once Astra finishes generating variants",
+    cases: [],
+    variants: VARIANTS,
+    rankings: [],
+    portfolioPick: null,
+  },
+];
+
+export const DEFAULT_COMPANY_ID: CompanyId = "interact-ai";
+
+export function getCompany(id: string | null | undefined): Company {
+  return COMPANIES.find((c) => c.id === id) ?? COMPANIES[0];
+}
+
+export function rankingFor(company: Company, slug: string): CaseRanking | undefined {
+  return company.rankings.find((r) => r.caseStudyId === slug);
+}
+
+export function winnerVariant(company: Company, slug: string): VariantId {
+  return rankingFor(company, slug)?.winnerVariantId ?? company.variants[0]?.id ?? "v1";
+}
+
+export function rankBadge(company: Company, slug: string, variantId: VariantId): RankedVariant | undefined {
+  return rankingFor(company, slug)?.ordered.find((row) => row.variantId === variantId);
+}
+
+export function docKey(companyId: CompanyId, slug: string, variantId: VariantId): string {
+  return `${companyId}:${slug}:${variantId}`;
+}
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -146,11 +282,11 @@ export function slugify(text: string): string {
     .slice(0, 64);
 }
 
-function parseCase(src: (typeof SOURCES)[number]): CaseStudy {
+function parseCase(companyId: CompanyId, variantId: VariantId, meta: CaseStudyMeta, raw: string): CaseStudy {
   const env = {};
-  const tokens = md.parse(src.raw, env);
+  const tokens = md.parse(raw, env);
   const h1Idx = tokens.findIndex((t) => t.type === "heading_open" && t.tag === "h1");
-  const title = h1Idx >= 0 ? tokens[h1Idx + 1].content : src.file;
+  const title = h1Idx >= 0 ? tokens[h1Idx + 1].content : meta.file;
 
   const starts: number[] = [];
   tokens.forEach((t, i) => {
@@ -183,22 +319,44 @@ function parseCase(src: (typeof SOURCES)[number]): CaseStudy {
     });
   });
 
-  const slug = src.file.replace(/\.md$/, "");
   return {
-    num: src.num,
-    slug,
-    file: src.file,
-    sourcePath: `case-studies/${src.file}`,
+    ...meta,
+    companyId,
+    variantId,
+    sourcePath: `interact-ai/${variantId}/${meta.file}`,
     title,
-    shortTitle: src.shortTitle,
     sections,
+    raw,
   };
 }
 
-export const CASE_STUDIES: CaseStudy[] = SOURCES.map(parseCase);
+const DOCUMENTS = new Map<string, CaseStudy>();
+for (const variant of VARIANTS) {
+  for (const meta of CASE_STUDY_META) {
+    const cs = parseCase("interact-ai", variant.id, meta, rawFor(variant.id, meta.file));
+    DOCUMENTS.set(docKey("interact-ai", meta.slug, variant.id), cs);
+  }
+}
+
+export function getCaseStudy(companyId: CompanyId, slug: string, variantId: VariantId): CaseStudy | null {
+  return DOCUMENTS.get(docKey(companyId, slug, variantId)) ?? null;
+}
+
+export function caseStudiesFor(companyId: CompanyId, variantId: VariantId): CaseStudy[] {
+  const company = getCompany(companyId);
+  return company.cases
+    .map((meta) => getCaseStudy(companyId, meta.slug, variantId))
+    .filter((cs): cs is CaseStudy => cs !== null);
+}
+
+/** Default Interact AI documents (winning variant per case). Kept for callers that still expect a flat list. */
+export const CASE_STUDIES: CaseStudy[] = CASE_STUDY_META.map((meta) => {
+  const variantId = winnerVariant(COMPANIES[0], meta.slug);
+  return getCaseStudy("interact-ai", meta.slug, variantId)!;
+});
 
 export const SUITE_NOTES_HTML: string = md.render(readmeRaw);
 
-export const RAW_SOURCES: Record<string, string> = Object.fromEntries(
-  SOURCES.map((s) => [s.file.replace(/\.md$/, ""), s.raw]),
-);
+export function rawSource(cs: CaseStudy): string {
+  return cs.raw;
+}

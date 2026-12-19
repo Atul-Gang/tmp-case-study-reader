@@ -1,11 +1,10 @@
 import { occurrences } from "./anchor";
-import type { CaseStudy } from "./content";
-import { CASE_STUDIES } from "./content";
+import type { CaseStudy, Company } from "./content";
 import type { PlacedCritique } from "./critiques";
 import { critiqueSortKey, SEVERITY_LABEL } from "./critiques";
 import revision from "./data/revision.json";
 import { sectionText } from "./sectionText";
-import type { CommentsBySlug, ReviewComment } from "./store";
+import type { ReviewComment } from "./store";
 
 const REVIEWER = "Atul Gang";
 const MODEL = "GPT-6.3 Astra";
@@ -90,7 +89,10 @@ function renderEntries(cs: CaseStudy, comments: ReviewComment[], critiques: Plac
       const { item, session, anchor } = e.p;
       const meta = [SEVERITY_LABEL[item.severity], item.category].filter(Boolean).join(" · ");
       out.push(`### ${n}. AI Critique — ${item.title || "Untitled critique"}`, "");
-      out.push(`_${session.label}${session.reviewer ? ` (${session.reviewer})` : ""} · ${meta}. Selected by Atul for this export._`, "");
+      out.push(
+        `_${session.label}${session.reviewer ? ` (${session.reviewer})` : ""} · ${meta}. Variant ${item.variantId}. Selected by Atul for this export._`,
+        "",
+      );
       if (item.quote.trim()) {
         out.push(blockquote(anchor?.exact ?? item.quote.trim()), "");
         if (!e.p.quoteFound) out.push("_Note: this quote was not found verbatim in the current text._", "");
@@ -135,11 +137,25 @@ function instructions(paths: string[], hasCritiques: boolean): string {
 
 const revisionLine = `- **Revision reviewed:** ${revision.label} (${revision.author}, ${revision.date})`;
 
-export function buildCaseExport(cs: CaseStudy, list: ReviewComment[], critiques: PlacedCritique[] = [], now = new Date()): string {
-  const head = [
-    `# Revision feedback — Case Study ${cs.num}: ${cs.title}`,
-    "",
+function identityLines(company: Company, cs: CaseStudy): string[] {
+  return [
+    `- **Company:** ${company.name} (\`${company.id}\`)`,
+    `- **Variant:** ${cs.variantId}`,
     `- **Source file:** \`${cs.sourcePath}\``,
+  ];
+}
+
+export function buildCaseExport(
+  company: Company,
+  cs: CaseStudy,
+  list: ReviewComment[],
+  critiques: PlacedCritique[] = [],
+  now = new Date(),
+): string {
+  const head = [
+    `# Revision feedback — ${company.name} · Case Study ${cs.num}: ${cs.title}`,
+    "",
+    ...identityLines(company, cs),
     revisionLine,
     `- **Exported:** ${formatTimestamp(now)}`,
     `- **Reviewer:** ${REVIEWER}`,
@@ -154,36 +170,39 @@ export function buildCaseExport(cs: CaseStudy, list: ReviewComment[], critiques:
 }
 
 export function buildAllExport(
-  bySlug: CommentsBySlug,
-  critiquesBySlug: (slug: string) => PlacedCritique[] = () => [],
+  company: Company,
+  documents: CaseStudy[],
+  commentsFor: (cs: CaseStudy) => ReviewComment[],
+  critiquesFor: (cs: CaseStudy) => PlacedCritique[] = () => [],
   now = new Date(),
 ): string {
-  const allComments = CASE_STUDIES.flatMap((cs) => bySlug[cs.slug] ?? []);
-  const allCritiques = CASE_STUDIES.flatMap((cs) => critiquesBySlug(cs.slug));
+  const allComments = documents.flatMap((cs) => commentsFor(cs));
+  const allCritiques = documents.flatMap((cs) => critiquesFor(cs));
   const out: string[] = [
-    "# Revision feedback — Interact AI case study suite",
+    `# Revision feedback — ${company.name} case study suite`,
     "",
+    `- **Company:** ${company.name} (\`${company.id}\`)`,
     revisionLine,
     `- **Exported:** ${formatTimestamp(now)}`,
     `- **Reviewer:** ${REVIEWER}`,
-    `- **Total comments across all four case studies:** ${countLine(allComments, allCritiques)}`,
+    `- **Total comments across all case studies:** ${countLine(allComments, allCritiques)}`,
     "",
-    ...CASE_STUDIES.map((cs) => {
-      const n = (bySlug[cs.slug]?.length ?? 0) + critiquesBySlug(cs.slug).length;
-      return `- Case Study ${cs.num}: \`${cs.sourcePath}\` — ${plural(n, "note")}`;
+    ...documents.map((cs) => {
+      const n = commentsFor(cs).length + critiquesFor(cs).length;
+      return `- Case Study ${cs.num} · ${cs.variantId}: \`${cs.sourcePath}\` — ${plural(n, "note")}`;
     }),
     "",
     "---",
     "",
   ];
   let n = 1;
-  for (const cs of CASE_STUDIES) {
-    const list = bySlug[cs.slug] ?? [];
-    const crit = critiquesBySlug(cs.slug);
+  for (const cs of documents) {
+    const list = commentsFor(cs);
+    const crit = critiquesFor(cs);
     out.push(
       `# Case Study ${cs.num}: ${cs.title}`,
       "",
-      `- **Source file:** \`${cs.sourcePath}\``,
+      ...identityLines(company, cs),
       `- **Comments:** ${countLine(list, crit)}`,
       "",
     );
@@ -191,7 +210,7 @@ export function buildAllExport(
     n += list.length + crit.length;
     out.push("---", "");
   }
-  out.push(instructions(CASE_STUDIES.map((cs) => cs.sourcePath), allCritiques.length > 0));
+  out.push(instructions(documents.map((cs) => cs.sourcePath), allCritiques.length > 0));
   return out.join("\n");
 }
 

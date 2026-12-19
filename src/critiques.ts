@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { TextAnchor } from "./anchor";
-import type { CaseStudy } from "./content";
-import { CASE_STUDIES } from "./content";
+import type { CaseStudy, CompanyId, VariantId } from "./content";
+import { CASE_STUDY_META, docKey, getCaseStudy } from "./content";
 import builtIn from "./data/critique-sessions.json";
+import session2 from "./data/critique-session-2-variants.json";
 import { sectionText } from "./sectionText";
 
 export type Severity = "critical" | "high" | "medium";
@@ -10,6 +11,7 @@ export type Severity = "critical" | "high" | "medium";
 export interface CritiqueItem {
   id: string;
   caseStudySlug: string;
+  variantId: VariantId;
   sectionHeading: string;
   quote: string;
   severity: Severity;
@@ -44,47 +46,61 @@ export interface PlacedCritique {
 export const SEVERITY_ORDER: Severity[] = ["critical", "high", "medium"];
 export const SEVERITY_LABEL: Record<Severity, string> = { critical: "Critical", high: "High", medium: "Medium" };
 
-const K_IMPORTED = "interact-review:v1:critique-sessions:imported";
-const K_INCLUDE = "interact-review:v1:critique-include";
-const K_VIEW = "interact-review:v1:critique-view";
+export const SESSION_2_ID = "session-2-multivariant";
+
+const K_IMPORTED = "interact-review:v2:critique-sessions:imported";
+const K_INCLUDE = "interact-review:v2:critique-include";
+const K_VIEW = "interact-review:v2:critique-view";
 
 const str = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String(v));
+
+function asVariantId(v: unknown, fallback: VariantId = "v1"): VariantId {
+  const s = str(v).trim();
+  return s === "v2" || s === "v3" || s === "v4" || s === "v1" ? s : fallback;
+}
 
 function normalizeSeverity(v: unknown): Severity {
   const s = str(v).toLowerCase().trim();
   return s === "critical" || s === "high" ? s : "medium";
 }
 
+function pick(r: Record<string, unknown>, ...keys: string[]): unknown {
+  for (const k of keys) if (r[k] != null && r[k] !== "") return r[k];
+  return undefined;
+}
+
 function normalizeSession(raw: unknown, source: CritiqueSession["source"], fallbackIndex: number): CritiqueSession | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
-  if (!Array.isArray(r.items)) return null;
-  const sessionId = str(r.sessionId).trim() || `session-${String(fallbackIndex + 1).padStart(2, "0")}`;
-  const items: CritiqueItem[] = r.items
+  const rawItems = Array.isArray(r.items) ? r.items : Array.isArray(r.critiques) ? r.critiques : null;
+  if (!rawItems) return null;
+  const sessionId = str(pick(r, "sessionId", "session_id")).trim() || `session-${String(fallbackIndex + 1).padStart(2, "0")}`;
+  const items: CritiqueItem[] = rawItems
     .filter((it): it is Record<string, unknown> => !!it && typeof it === "object")
     .map((it, i) => ({
       id: str(it.id).trim() || `${sessionId}-item-${i + 1}`,
-      caseStudySlug: str(it.caseStudySlug).trim().replace(/\.md$/, ""),
-      sectionHeading: str(it.sectionHeading).trim(),
+      caseStudySlug: str(pick(it, "caseStudySlug", "case_study_id")).trim().replace(/\.md$/, ""),
+      variantId: asVariantId(pick(it, "variantId", "variant_id"), "v1"),
+      sectionHeading: str(pick(it, "sectionHeading", "section_heading")).trim(),
       quote: str(it.quote),
       severity: normalizeSeverity(it.severity),
       category: str(it.category).trim(),
       title: str(it.title).trim(),
       critique: str(it.critique).trim(),
-      suggestedFix: str(it.suggestedFix).trim(),
+      suggestedFix: str(pick(it, "suggestedFix", "suggested_fix")).trim(),
     }));
   return {
     sessionId,
-    label: str(r.label).trim() || sessionId,
+    label: str(pick(r, "label", "session_label")).trim() || sessionId,
     reviewer: str(r.reviewer).trim(),
-    createdAt: str(r.createdAt).trim(),
+    createdAt: str(pick(r, "createdAt", "created_at")).trim(),
     summary: str(r.summary).trim(),
     items,
     source,
   };
 }
 
-/** Accepts `{ sessions: [...] }`, a bare array of sessions, or a single session object. */
+/** Accepts `{ sessions: [...] }`, a bare array of sessions, a single session object, or Session 2 `{ critiques, session_id }`. */
 export function parseSessionsJson(input: unknown, source: CritiqueSession["source"]): CritiqueSession[] {
   let list: unknown[] = [];
   if (Array.isArray(input)) list = input;
@@ -94,7 +110,33 @@ export function parseSessionsJson(input: unknown, source: CritiqueSession["sourc
   return list.map((s, i) => normalizeSession(s, source, i)).filter((s): s is CritiqueSession => s !== null);
 }
 
-const BUILT_IN: CritiqueSession[] = parseSessionsJson(builtIn, "built-in");
+const SESSION_1: CritiqueSession[] = parseSessionsJson(builtIn, "built-in").map((s) => ({
+  ...s,
+  items: s.items.map((it) => ({ ...it, variantId: "v1" as VariantId })),
+}));
+
+const SESSION_2: CritiqueSession = {
+  sessionId: session2.session_id,
+  label: session2.session_label,
+  reviewer: session2.reviewer,
+  createdAt: session2.created_at,
+  summary: session2.portfolio_level_pick.summary,
+  items: session2.critiques.map((it) => ({
+    id: it.id,
+    caseStudySlug: it.case_study_id,
+    variantId: asVariantId(it.variant_id),
+    sectionHeading: it.section_heading,
+    quote: it.quote,
+    severity: normalizeSeverity(it.severity),
+    category: it.category,
+    title: it.title,
+    critique: it.critique,
+    suggestedFix: it.suggested_fix,
+  })),
+  source: "built-in",
+};
+
+const BUILT_IN: CritiqueSession[] = [...SESSION_1, SESSION_2];
 
 function readJson<T>(key: string, fallback: T): T {
   try {
@@ -145,16 +187,28 @@ function foldWithMap(text: string): { folded: string; map: number[] } {
   return { folded, map };
 }
 
+function stripMarkdown(quote: string): string {
+  return quote
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/_([^_]+)_/g, "$1");
+}
+
 function findQuote(text: string, quote: string): [number, number] | null {
-  const q = quote.trim().replace(/^["“]|["”]$/g, "").trim();
-  if (!q) return null;
-  const at = text.indexOf(q);
-  if (at >= 0) return [at, at + q.length];
-  const { folded, map } = foldWithMap(text);
-  const fq = foldWithMap(q).folded.trim();
-  const f = folded.indexOf(fq);
-  if (f < 0) return null;
-  return [map[f], map[f + fq.length - 1] + 1];
+  const candidates = [quote, stripMarkdown(quote)];
+  for (const raw of candidates) {
+    const q = raw.trim().replace(/^["“]|["”]$/g, "").trim();
+    if (!q) continue;
+    const at = text.indexOf(q);
+    if (at >= 0) return [at, at + q.length];
+    const { folded, map } = foldWithMap(text);
+    const fq = foldWithMap(q).folded.trim();
+    const f = folded.indexOf(fq);
+    if (f >= 0) return [map[f], map[f + fq.length - 1] + 1];
+  }
+  return null;
 }
 
 function placeItem(cs: CaseStudy, session: CritiqueSession, item: CritiqueItem): PlacedCritique {
@@ -206,80 +260,95 @@ export function critiqueSortKey(p: PlacedCritique): number {
   return p.anchor ? p.anchor.start + 0.25 : -0.75;
 }
 
-export function useCritiques() {
+export function useCritiques(companyId: CompanyId) {
   const [imported, setImported] = useState<CritiqueSession[]>(() =>
     parseSessionsJson(readJson<unknown>(K_IMPORTED, { sessions: [] }), "imported"),
   );
   const [include, setInclude] = useState<Record<string, true>>(() => readJson(K_INCLUDE, {}));
   const [view, setView] = useState<{ on: boolean; session: string }>(() =>
-    readJson(K_VIEW, { on: false, session: "all" }),
+    readJson(K_VIEW, { on: true, session: SESSION_2_ID }),
   );
 
   useEffect(() => writeJson(K_INCLUDE, include), [include]);
   useEffect(() => writeJson(K_VIEW, view), [view]);
 
   const sessions = useMemo(() => {
+    if (companyId !== "interact-ai") {
+      const builtInIds = new Set<string>();
+      return imported.map((s) => (builtInIds.has(s.sessionId) ? { ...s, sessionId: `${s.sessionId}-imported` } : s));
+    }
     const builtInIds = new Set(BUILT_IN.map((s) => s.sessionId));
     return [
       ...BUILT_IN,
       ...imported.map((s) => (builtInIds.has(s.sessionId) ? { ...s, sessionId: `${s.sessionId}-imported` } : s)),
     ];
-  }, [imported]);
+  }, [imported, companyId]);
 
   const activeSessionId =
     view.session !== "all" && sessions.some((s) => s.sessionId === view.session)
       ? view.session
       : sessions.length === 1
         ? sessions[0].sessionId
-        : "all";
+        : sessions.some((s) => s.sessionId === SESSION_2_ID)
+          ? SESSION_2_ID
+          : sessions.length
+            ? "all"
+            : "all";
 
   const visibleSessions = activeSessionId === "all" ? sessions : sessions.filter((s) => s.sessionId === activeSessionId);
 
-  /** Every placed critique, keyed by case study slug (all sessions; used for export). */
-  const placedBySlug = useMemo(() => {
-    const out: Record<string, PlacedCritique[]> = Object.fromEntries(CASE_STUDIES.map((cs) => [cs.slug, []]));
-    for (const session of sessions) {
-      for (const item of session.items) {
-        const cs = CASE_STUDIES.find((c) => c.slug === item.caseStudySlug);
-        if (cs) out[cs.slug].push(placeItem(cs, session, item));
+  /** Every placed critique, keyed by company:slug:variant. */
+  const placedByKey = useMemo(() => {
+    const out: Record<string, PlacedCritique[]> = {};
+    if (companyId !== "interact-ai") return out;
+    for (const meta of CASE_STUDY_META) {
+      for (const variantId of ["v1", "v2", "v3", "v4"] as VariantId[]) {
+        out[docKey(companyId, meta.slug, variantId)] = [];
       }
     }
-    for (const slug of Object.keys(out)) {
-      out[slug].sort((a, b) => a.sectionIndex - b.sectionIndex || critiqueSortKey(a) - critiqueSortKey(b));
+    for (const session of sessions) {
+      for (const item of session.items) {
+        const cs = getCaseStudy(companyId, item.caseStudySlug, item.variantId);
+        if (!cs) continue;
+        const key = docKey(companyId, item.caseStudySlug, item.variantId);
+        (out[key] ??= []).push(placeItem(cs, session, item));
+      }
+    }
+    for (const key of Object.keys(out)) {
+      out[key].sort((a, b) => a.sectionIndex - b.sectionIndex || critiqueSortKey(a) - critiqueSortKey(b));
     }
     return out;
-  }, [sessions]);
+  }, [sessions, companyId]);
 
   const visibleIds = new Set(visibleSessions.map((s) => s.sessionId));
-  const visibleBySlug = (slug: string) =>
-    view.on ? (placedBySlug[slug] ?? []).filter((p) => visibleIds.has(p.session.sessionId)) : [];
+  const visibleFor = (slug: string, variantId: VariantId) =>
+    view.on ? (placedByKey[docKey(companyId, slug, variantId)] ?? []).filter((p) => visibleIds.has(p.session.sessionId)) : [];
 
   const unmatchedCount = sessions.reduce(
-    (n, s) => n + s.items.filter((it) => !CASE_STUDIES.some((c) => c.slug === it.caseStudySlug)).length,
+    (n, s) =>
+      n +
+      s.items.filter((it) => companyId === "interact-ai" && !getCaseStudy(companyId, it.caseStudySlug, it.variantId)).length,
     0,
   );
 
-  const importJson = useCallback(
-    (text: string): { added: CritiqueSession[]; error?: string } => {
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(text);
-      } catch {
-        return { added: [], error: "That file isn’t valid JSON." };
-      }
-      const added = parseSessionsJson(parsed, "imported");
-      if (!added.length) return { added, error: "No critique sessions found. Expected a session object or { \"sessions\": [...] }." };
-      setImported((prev) => {
-        const ids = new Set(added.map((s) => s.sessionId));
-        const next = [...prev.filter((s) => !ids.has(s.sessionId)), ...added];
-        writeJson(K_IMPORTED, { sessions: next });
-        return next;
-      });
-      setView((v) => ({ on: true, session: added.length === 1 ? added[0].sessionId : v.session }));
-      return { added };
-    },
-    [],
-  );
+  const importJson = useCallback((text: string): { added: CritiqueSession[]; error?: string } => {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      return { added: [], error: "That file isn’t valid JSON." };
+    }
+    const added = parseSessionsJson(parsed, "imported");
+    if (!added.length) return { added, error: "No critique sessions found. Expected a session object or { \"sessions\": [...] }." };
+    setImported((prev) => {
+      const ids = new Set(added.map((s) => s.sessionId));
+      const next = [...prev.filter((s) => !ids.has(s.sessionId)), ...added];
+      writeJson(K_IMPORTED, { sessions: next });
+      return next;
+    });
+    setView((v) => ({ on: true, session: added.length === 1 ? added[0].sessionId : v.session }));
+    return { added };
+  }, []);
 
   const removeImported = useCallback((sessionId: string) => {
     setImported((prev) => {
@@ -287,7 +356,7 @@ export function useCritiques() {
       writeJson(K_IMPORTED, { sessions: next });
       return next;
     });
-    setView((v) => (v.session === sessionId ? { ...v, session: "all" } : v));
+    setView((v) => (v.session === sessionId ? { ...v, session: SESSION_2_ID } : v));
   }, []);
 
   const toggleInclude = useCallback((uid: string, value: boolean) => {
@@ -310,7 +379,8 @@ export function useCritiques() {
     });
   }, []);
 
-  const includedBySlug = (slug: string) => (placedBySlug[slug] ?? []).filter((p) => include[p.uid]);
+  const includedFor = (slug: string, variantId: VariantId) =>
+    (placedByKey[docKey(companyId, slug, variantId)] ?? []).filter((p) => include[p.uid]);
 
   return {
     sessions,
@@ -319,12 +389,12 @@ export function useCritiques() {
     on: view.on,
     setOn: (on: boolean) => setView((v) => ({ ...v, on })),
     setSession: (session: string) => setView((v) => ({ ...v, session })),
-    placedBySlug,
-    visibleBySlug,
+    placedByKey,
+    visibleFor,
     include,
     toggleInclude,
     setIncludeMany,
-    includedBySlug,
+    includedFor,
     importJson,
     removeImported,
     unmatchedCount,

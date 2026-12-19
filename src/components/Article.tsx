@@ -149,7 +149,9 @@ export function Article(props: ArticleProps) {
               <div className="kicker" data-sec-head={section.slug}>
                 <span className="kicker__num">Case Study {cs.num}</span>
                 <span className="kicker__rule" aria-hidden="true" />
-                <span className="kicker__path">{cs.sourcePath}</span>
+                <span className="kicker__path">
+                  {cs.variantId} · {cs.sourcePath}
+                </span>
                 {actions(section, "+ Comment on opening")}
               </div>
             ) : (

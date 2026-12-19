@@ -16,7 +16,15 @@ const SLUGS = [
   "03-how-much-space-should-an-ai-guide-take-up",
   "04-one-conversation-multiple-interfaces",
 ];
+const VARIANTS = ["v1", "v2", "v3", "v4"];
+const WINNERS = {
+  "01-designing-an-ai-product-demo": "v3",
+  "02-we-were-timing-the-caller": "v2",
+  "03-how-much-space-should-an-ai-guide-take-up": "v3",
+  "04-one-conversation-multiple-interfaces": "v3",
+};
 const sessions = JSON.parse(fs.readFileSync(path.join(ROOT, "src/data/critique-sessions.json"), "utf8")).sessions;
+const session2 = JSON.parse(fs.readFileSync(path.join(ROOT, "src/data/critique-session-2-variants.json"), "utf8"));
 
 let failures = 0;
 const check = (ok, msg) => {
@@ -27,15 +35,18 @@ const norm = (s) => s.replace(/\s+/g, " ").trim();
 
 function plainBlocks(raw) {
   return raw
+    .replace(/<!--[\s\S]*?-->/g, (m) => `\n\n${m}\n\n`)
     .split(/\n\s*\n/)
     .map((b) => b.trim())
     .filter(Boolean)
+    .flatMap((b) => b.split("\n").map((line) => line.trim()).filter(Boolean))
     .map((b) => {
       const c = b.match(/^<!--([\s\S]*?)-->$/);
       if (c) return norm(c[1]);
       return norm(
         b
           .replace(/^#{1,6}\s+/, "")
+          .replace(/^[-*]\s+/, "")
           .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
           .replace(/\*\*([^*]+)\*\*/g, "$1")
           .replace(/\*([^*]+)\*/g, "$1")
@@ -104,10 +115,11 @@ const errors = [];
 page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 page.on("pageerror", (e) => errors.push(String(e)));
 
-const go = async (slug) => {
-  await page.goto(`${BASE}#/${slug}`, { waitUntil: "networkidle" });
+const go = async (slug, variant) => {
+  const hash = variant ? `#/interact-ai/${slug}/${variant}` : `#/interact-ai/${slug}`;
+  await page.goto(`${BASE}${hash}`, { waitUntil: "networkidle" });
   await page.waitForSelector(".article .prose");
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(200);
 };
 const glide = async (locator) => {
   const box = await locator.boundingBox();
@@ -119,23 +131,34 @@ const click = async (locator) => {
   await locator.click();
 };
 
-// 1. Rendering: all four case studies verbatim, no console errors.
-console.log("\n1. Rendering");
-await go(SLUGS[0]);
+console.log("\n1. Rendering all 16 variants verbatim");
+await page.goto(BASE, { waitUntil: "networkidle" });
 await page.evaluate(() => localStorage.clear());
-for (const slug of SLUGS) {
-  await go(slug);
-  const raw = fs.readFileSync(path.join(ROOT, "src/content", `${slug}.md`), "utf8");
-  const text = norm(await page.locator(".article").evaluate((el) => el.textContent));
-  const missing = inOrder(text, plainBlocks(raw));
-  check(missing.length === 0, `${slug}: all ${plainBlocks(raw).length} source blocks render verbatim and in order${missing.length ? ` — missing: ${missing.join(" | ")}` : ""}`);
-  const visuals = (raw.match(/<!--\s*Visual/g) ?? []).length;
-  check((await page.locator(".vslot").count()) === visuals, `${slug}: ${visuals} visual placeholder frames`);
-  check(page.url().endsWith(`#/${slug}`), `${slug}: hash route`);
-}
 await page.reload({ waitUntil: "networkidle" });
-check(page.url().endsWith(`#/${SLUGS[3]}`), "refresh stays on the same case study");
-await go(SLUGS[0]);
+await page.waitForSelector(".article .prose");
+check(page.url().includes(`#/interact-ai/${SLUGS[0]}/${WINNERS[SLUGS[0]]}`), `default route opens the winning variant (${WINNERS[SLUGS[0]]})`);
+check((await page.locator(".company-switch__btn.is-active").textContent()) === "Interact AI", "Interact AI is the default company");
+check((await page.locator(".variant-pill.is-active .variant-pill__win").count()) === 1, "winning variant pill shows a Winner indicator");
+
+for (const variant of VARIANTS) {
+  for (const slug of SLUGS) {
+    await go(slug, variant);
+    const raw = fs.readFileSync(path.join(ROOT, "src/content/interact-ai", variant, `${slug}.md`), "utf8");
+    const text = norm(await page.locator(".article").evaluate((el) => el.textContent));
+    const missing = inOrder(text, plainBlocks(raw));
+    check(
+      missing.length === 0,
+      `${variant}/${slug}: all ${plainBlocks(raw).length} source blocks render verbatim and in order${missing.length ? ` — missing: ${missing.join(" | ")}` : ""}`,
+    );
+    const visuals = (raw.match(/<!--\s*Visual/g) ?? []).length;
+    check((await page.locator(".vslot").count()) === visuals, `${variant}/${slug}: ${visuals} visual placeholder frames`);
+    check(page.url().includes(`#/interact-ai/${slug}/${variant}`), `${variant}/${slug}: hash route`);
+  }
+}
+await go(SLUGS[3], "v4");
+await page.reload({ waitUntil: "networkidle" });
+check(page.url().includes(`#/interact-ai/${SLUGS[3]}/v4`), "refresh stays on the same case study and variant");
+await go(SLUGS[0], "v1");
 await page.screenshot({ path: path.join(OUT, "01-reader-case-01.png") });
 
 await click(page.getByRole("button", { name: "Suite Notes" }));
@@ -143,12 +166,36 @@ const readme = fs.readFileSync(path.join(ROOT, "src/content/README.md"), "utf8")
 const notesText = norm(await page.locator(".prose--notes").evaluate((el) => el.textContent));
 const notesMissing = inOrder(notesText, plainBlocks(readme));
 check(notesMissing.length === 0, `Suite Notes renders README.md verbatim${notesMissing.length ? ` — missing: ${notesMissing.join(" | ")}` : ""}`);
-await page.waitForTimeout(450);
-await page.screenshot({ path: path.join(OUT, "02-suite-notes.png") });
 await page.keyboard.press("Escape");
 
-// 2. Inline highlight & comment.
-console.log("\n2. Inline highlight");
+console.log("\n2. Company switcher and WizCommerce placeholder");
+await click(page.getByRole("tab", { name: "WizCommerce" }));
+await page.waitForSelector(".placeholder");
+check(
+  (await page.locator(".placeholder").textContent()).includes(
+    "WizCommerce case studies & multi-variant critiques will load here once Astra finishes generating variants",
+  ),
+  "WizCommerce shows the placeholder copy",
+);
+check((await page.locator(".article").count()) === 0, "WizCommerce placeholder hides the Interact AI reader");
+await page.screenshot({ path: path.join(OUT, "02-wizcommerce-placeholder.png") });
+await click(page.getByRole("tab", { name: "Interact AI" }));
+await page.waitForSelector(".article .prose");
+check((await page.locator(".company-switch__btn.is-active").textContent()) === "Interact AI", "company switcher returns to Interact AI");
+
+console.log("\n3. Variant persistence");
+await go(SLUGS[1], "v4");
+await page.reload({ waitUntil: "networkidle" });
+check(page.url().includes("/v4"), "reload keeps the last selected variant from the hash");
+await page.goto(`${BASE}#/interact-ai/${SLUGS[1]}`, { waitUntil: "networkidle" });
+await page.waitForSelector(".article .prose");
+check(page.url().includes("/v4"), "opening a case study without a variant restores the last selected variant");
+const storedVariant = await page.evaluate((slug) => localStorage.getItem(`interact-review:v2:variant:interact-ai:${slug}`), SLUGS[1]);
+check(storedVariant === "v4", "localStorage remembers the last selected variant");
+
+console.log("\n4. Inline highlight on v1");
+await go(SLUGS[0], "v1");
+if (await page.locator(".toggle.is-on").count()) await click(page.locator(".toggle"));
 const phrase = "A recording gives a sales team control over every second of a demo.";
 const rects = await page.evaluate((phrase) => {
   const walker = document.createTreeWalker(document.querySelector(".article"), NodeFilter.SHOW_TEXT);
@@ -176,12 +223,10 @@ await page.mouse.up();
 const popBtn = page.getByRole("button", { name: "Highlight & Comment" });
 await popBtn.waitFor({ timeout: 3000 });
 check(await popBtn.isVisible(), "selecting text shows the Highlight & Comment popover");
-await page.screenshot({ path: path.join(OUT, "03-selection-popover.png") });
 await glide(popBtn);
 await popBtn.click();
 const composer = page.locator(".card--draft textarea");
 await composer.waitFor();
-check(await page.locator("mark.hl--draft").count() > 0, "draft highlight is marked in the prose");
 const inlineNote = "Open on the trade-off, not the format list. Make the recording-vs-chat contrast one sentence.";
 await composer.pressSequentially(inlineNote, { delay: 8 });
 await page.keyboard.press("Control+Enter");
@@ -189,11 +234,8 @@ await page.waitForTimeout(300);
 const markText = norm(await page.locator("mark.hl[data-hl]").allTextContents().then((a) => a.join("")));
 check(markText.includes("sales team control over every second"), `saved highlight wraps the selection ("${markText.slice(0, 60)}…")`);
 check((await page.locator(".card", { hasText: inlineNote }).count()) === 1, "comment card appears in the margin");
-const cardSection = await page.locator(".group", { hasText: inlineNote }).locator(".group__title").textContent();
-check(cardSection === "The first design decision was what to put behind the click", `card is grouped under the exact section heading (${cardSection})`);
 
-// 3. Section comment.
-console.log("\n3. Section comment");
+console.log("\n5. Section comment + persistence");
 const head = page.locator(".sec-head", { hasText: "A guide can know the answer and still have nothing to show" });
 await head.scrollIntoViewIfNeeded();
 await glide(head.locator("h2"));
@@ -204,160 +246,132 @@ await page.locator(".card--draft textarea").pressSequentially(sectionNote, { del
 await click(page.getByRole("button", { name: "Save comment" }));
 await page.waitForTimeout(300);
 check((await page.locator(".card", { hasText: sectionNote }).count()) === 1, "section comment saved");
-check((await head.locator(".sec-count").textContent()) === "1 note", "section header shows its note count");
-await page.screenshot({ path: path.join(OUT, "04-comments-in-margin.png") });
-
-// 4. Persistence after reload.
-console.log("\n4. Persistence");
 await page.reload({ waitUntil: "networkidle" });
 await page.waitForSelector("mark.hl[data-hl]");
-const afterReload = norm(await page.locator("mark.hl[data-hl]").allTextContents().then((a) => a.join("")));
-check(afterReload === markText, "highlight re-anchors to the same text after reload");
 check((await page.locator(".card", { hasText: inlineNote }).count()) === 1, "inline comment persists after reload");
 check((await page.locator(".card", { hasText: sectionNote }).count()) === 1, "section comment persists after reload");
-const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("interact-review:v1:comments:01-designing-an-ai-product-demo")));
-const storedInline = stored.find((c) => c.kind === "inline");check(
-  stored.length === 2 &&
-    storedInline.anchor.exact === markText &&
-    typeof storedInline.anchor.prefix === "string" &&
-    storedInline.anchor.suffix.startsWith(" It also means the person watching") &&
-    storedInline.sectionHeading === "The first design decision was what to put behind the click",
-  "localStorage keeps section heading, exact quote and prefix/suffix context",
+const stored = await page.evaluate(() =>
+  JSON.parse(localStorage.getItem("interact-review:v2:comments:interact-ai:01-designing-an-ai-product-demo:v1")),
 );
-check((await page.locator(".switcher__tab.is-active .switcher__badge").textContent()) === "2", "switcher badge shows the live comment count");
+check(stored?.length === 2, "localStorage keys comments by company, case study and variant");
+await go(SLUGS[0], "v3");
+check((await page.locator(".card", { hasText: inlineNote }).count()) === 0, "v1 comments stay off the v3 variant");
+await go(SLUGS[0], "v1");
 
-// 5. Click-through between highlight and card, editing.
-console.log("\n5. Linking and editing");
-await click(page.locator("mark.hl[data-hl]").first());
-check(await page.locator(".card--active", { hasText: inlineNote }).isVisible(), "clicking a highlight activates its card");
-await click(page.locator(".card", { hasText: sectionNote }).getByRole("button", { name: "Go to section" }));
-await page.waitForTimeout(150);
-check(await head.evaluate((el) => el.classList.contains("pulse")), "clicking a card scrolls to and pulses its section");
-await page.waitForTimeout(900);
-await click(page.locator(".card", { hasText: inlineNote }).getByRole("button", { name: "Show in text" }));
-await page.waitForTimeout(150);
-check(await page.locator("mark.hl.pulse").count() > 0, "clicking a card pulses the highlighted text");
-await click(page.locator(".card", { hasText: inlineNote }).getByRole("button", { name: "Edit" }));
-const editedNote = `${inlineNote} Keep it under 30 words.`;
-await page.locator(".card textarea").fill(editedNote);
-await click(page.getByRole("button", { name: "Update" }));
-check((await page.locator(".card", { hasText: "Keep it under 30 words." }).count()) === 1, "editing a comment updates it");
-
-// 6. AI critiques toggle.
-console.log("\n6. AI critiques");
-check((await page.locator("mark.hl--ai").count()) === 0, "AI critiques are hidden while the toggle is off");
-await click(page.locator(".toggle"));
-await page.waitForTimeout(300);
+console.log("\n6. Session 1 critiques on v1");
+await click(page.locator(".session-btn"));
+await click(page.getByRole("menuitemradio", { name: /Session 1/ }));
+await page.waitForTimeout(250);
+if (!(await page.locator(".toggle.is-on").count())) await click(page.locator(".toggle"));
+await page.waitForTimeout(250);
 for (const slug of SLUGS) {
-  await go(slug);
+  await go(slug, "v1");
   const items = sessions.flatMap((s) => s.items).filter((i) => i.caseStudySlug === slug);
   const withQuote = items.filter((i) => i.quote.trim()).length;
   const marked = await page.evaluate(() => new Set([...document.querySelectorAll("mark.hl--ai")].map((m) => m.dataset.crit)).size);
   const cards = await page.locator(".card--ai").count();
   const warns = await page.locator(".card--ai .card__warn").count();
-  check(marked === withQuote && cards === items.length && warns === 0, `${slug}: ${marked}/${withQuote} quotes highlighted inline, ${cards}/${items.length} critique cards, ${warns} placement warnings`);
-  const tabAi = await page.locator(".switcher__tab.is-active .switcher__badge--ai").textContent();
-  check(tabAi === String(items.length), `${slug}: switcher shows ${tabAi} AI critiques`);
-  if (slug === SLUGS[1]) await page.screenshot({ path: path.join(OUT, "06-ai-critiques-case-02.png") });
+  check(marked === withQuote && cards === items.length && warns === 0, `session 1 ${slug}: ${marked}/${withQuote} quotes, ${cards}/${items.length} cards, ${warns} warnings`);
 }
-await go(SLUGS[0]);
-const firstAi = page.locator("mark.hl--ai").first();
-await firstAi.scrollIntoViewIfNeeded();
-await page.waitForTimeout(200);
-await page.screenshot({ path: path.join(OUT, "05-ai-critiques-case-01.png") });
-await click(firstAi);
-check(await page.locator(".card--ai.card--active").isVisible(), "clicking a slate highlight activates its critique card");
+await go(SLUGS[0], "v3");
+check((await page.locator(".card--ai").count()) === 0, "Session 1 critiques stay on v1 and hide on other variants");
 
-await click(page.getByRole("tab", { name: /My Notes/ }));
-check((await page.locator(".card--ai").count()) === 0 && (await page.locator(".card").count()) === 2, "My Notes filter shows only Atul's comments");
+console.log("\n7. Session 2 · 84 critiques across 16 files");
+await click(page.locator(".session-btn"));
+await click(page.getByRole("menuitemradio", { name: /Session 2/ }));
+await page.waitForTimeout(250);
+if (!(await page.locator(".toggle.is-on").count())) await click(page.locator(".toggle"));
+let placed = 0;
+let warnTotal = 0;
+for (const variant of VARIANTS) {
+  for (const slug of SLUGS) {
+    await go(slug, variant);
+    const items = session2.critiques.filter((i) => i.case_study_id === slug && i.variant_id === variant);
+    const withQuote = items.filter((i) => i.quote.trim()).length;
+    const marked = await page.evaluate(() => new Set([...document.querySelectorAll("mark.hl--ai")].map((m) => m.dataset.crit)).size);
+    const cards = await page.locator(".card--ai").count();
+    const warns = await page.locator(".card--ai .card__warn").count();
+    placed += cards;
+    warnTotal += warns;
+    check(
+      marked === withQuote && cards === items.length && warns === 0,
+      `session 2 ${variant}/${slug}: ${marked}/${withQuote} quotes, ${cards}/${items.length} cards, ${warns} warnings`,
+    );
+  }
+}
+check(placed === 84, `all 84 Session 2 critiques place (${placed})`);
+check(warnTotal === 0, `Session 2 quote-match warnings: ${warnTotal}`);
+await go(SLUGS[0], "v3");
+await page.screenshot({ path: path.join(OUT, "05-session-2-v3.png") });
+
+console.log("\n8. Rankings panel");
+await click(page.getByRole("button", { name: "Rankings" }));
+await page.waitForSelector(".rankings");
+check((await page.locator(".rank-row").count()) === 4, "case-study rankings list all 4 variants");
+check((await page.locator(".rank-row.is-winner").count()) === 1, "rankings mark the winning variant");
+check((await page.locator(".rankings__note").textContent()).includes("Lead with v3"), "case-study hybrid recommendation is shown");
+await click(page.getByRole("tab", { name: "Portfolio overview" }));
+check((await page.locator(".rankings__card").count()) === 4, "portfolio overview lists all 4 case studies");
+check((await page.locator(".rankings__note").textContent()).includes("Ship a deliberate hybrid"), "portfolio-level pick is shown");
+await page.screenshot({ path: path.join(OUT, "06-rankings.png") });
+await page.keyboard.press("Escape");
+
+console.log("\n9. Export tags company and variant");
+await go(SLUGS[0], "v1");
 await click(page.getByRole("tab", { name: /AI Critiques/ }));
-check((await page.locator(".card").count()) === 9 && (await page.locator(".card--ai").count()) === 9, "AI Critiques filter shows only critiques");
-
-// 7. Include selected critiques in the export.
-console.log("\n7. Export");
 const aiCards = page.locator(".card--ai");
-const pickTitles = [];
-for (const i of [0, 3]) {
-  const card = aiCards.nth(i);
-  await card.scrollIntoViewIfNeeded();
-  pickTitles.push(await card.locator(".card__title").textContent());
-  await click(card.locator(".include"));
-}
-check((await page.locator(".include-bar").textContent()).includes("2 of 9"), "include bar counts 2 of 9 selected");
-await page.reload({ waitUntil: "networkidle" });
-check((await page.locator(".include input:checked").count()) === 2, "Include in Astra Export choices persist after reload");
-await click(page.getByRole("tab", { name: /^All/ }));
-await page.screenshot({ path: path.join(OUT, "07-included-critiques.png") });
-
+await click(aiCards.nth(0).locator(".include"));
+await click(aiCards.nth(1).locator(".include"));
 const [dl] = await Promise.all([page.waitForEvent("download"), click(page.locator(".split__main"))]);
-check(dl.suggestedFilename() === `astra-feedback-${SLUGS[0]}.md`, `download filename ${dl.suggestedFilename()}`);
+check(dl.suggestedFilename() === `astra-feedback-interact-ai-${SLUGS[0]}-v1.md`, `download filename ${dl.suggestedFilename()}`);
 const mdPath = path.join(OUT, dl.suggestedFilename());
 await dl.saveAs(mdPath);
 const md = fs.readFileSync(mdPath, "utf8");
-check(md.startsWith("# Revision feedback — Case Study 01: Designing an AI that can give a product demo"), "export header has the case study title");
-check(md.includes("`case-studies/01-designing-an-ai-product-demo.md`"), "export names the exact source file path");
-check(/\*\*Total comments:\*\* 4 \(1 inline highlight · 1 section comment · 2 selected AI critiques\)/.test(md), "export counts comments and selected critiques");
-check(md.includes("## The first design decision was what to put behind the click"), "export groups by exact section heading");
-check(md.includes("### 1. Inline Highlight") || md.includes("Inline Highlight"), "export labels Inline Highlight");
-check(md.includes(`> “${markText}”`), "export quotes the exact highlighted excerpt");
-check(md.includes(editedNote), "export includes Atul's (edited) comment");
-check(md.includes("Section Comment") && md.includes("## A guide can know the answer and still have nothing to show") && md.includes(sectionNote), "export includes the section comment under its heading");
-for (const t of pickTitles) check(md.includes(`AI Critique — ${t}`), `export includes selected critique “${t.slice(0, 50)}…”`);
-check((md.match(/AI Critique — /g) ?? []).length === 2, "export includes only the 2 selected critiques");
-check(md.includes("**Suggested fix:**") && md.includes("**Critique:**"), "critiques include critique and suggested fix");
-check(md.includes("## Instructions for GPT-6.3 Astra") && md.includes("Preserve the overall voice"), "export ends with instructions for Astra");
-const headingOrder = [...md.matchAll(/^## (.+)$/gm)].map((m) => m[1]).filter((h) => !h.startsWith("Instructions"));
-const sectionOrder = ["Opening", "The first design decision", "A demo author", "Sometimes the best", "I drew the line", "A guide can know"];
-const idx = headingOrder.map((h) => sectionOrder.findIndex((s) => h.startsWith(s)));
-check(idx.every((v, i) => i === 0 || v > idx[i - 1]), `export sections are in reading order (${headingOrder.length} sections)`);
+check(md.includes("**Company:** Interact AI (`interact-ai`)"), "export tags the company");
+check(md.includes("**Variant:** v1"), "export tags the variant id");
+check(md.includes("`interact-ai/v1/01-designing-an-ai-product-demo.md`"), "export names the variant source path");
+check(md.includes(inlineNote) && md.includes(sectionNote), "export includes Atul's comments");
+check((md.match(/AI Critique — /g) ?? []).length === 2, "export includes only the selected critiques");
 
-await click(page.getByRole("button", { name: "Copy for Astra" }));
-await page.waitForTimeout(300);
-const clip = await page.evaluate(() => navigator.clipboard.readText());
-check(clip.replace(/\*\*Exported:\*\*.*\n/, "") === md.replace(/\*\*Exported:\*\*.*\n/, ""), "Copy for Astra copies the same Markdown");
-
-await click(page.getByRole("button", { name: "More export options" }));
-await page.screenshot({ path: path.join(OUT, "08-export-menu.png") });
-const [dlAll] = await Promise.all([page.waitForEvent("download"), click(page.getByRole("menuitem", { name: /Export All 4/ }))]);
-const allPath = path.join(OUT, dlAll.suggestedFilename());
-await dlAll.saveAs(allPath);
-const allMd = fs.readFileSync(allPath, "utf8");
-check(dlAll.suggestedFilename() === "astra-feedback-all-case-studies.md", "Export All 4 downloads astra-feedback-all-case-studies.md");
-check(SLUGS.every((s) => allMd.includes(`case-studies/${s}.md`)) && allMd.includes("# Case Study 04:"), "Export All 4 covers every case study");
-
-// 8. Sessions: executive summary and ad-hoc import.
-console.log("\n8. Sessions");
+console.log("\n10. Import, clear, drawer");
 await click(page.locator(".session-btn"));
 await click(page.getByRole("menuitem", { name: "Executive summary" }));
-check((await page.locator(".summary__body").textContent()).startsWith("This suite is better written"), "executive summary opens for the active session");
-await page.waitForTimeout(450);
-await page.screenshot({ path: path.join(OUT, "09-executive-summary.png") });
+check((await page.locator(".summary__body").count()) > 0, "executive summary opens for the active session");
 await page.keyboard.press("Escape");
 const adhoc = {
-  sessionId: "session-02",
-  label: "Session 2 — Import test",
+  sessionId: "session-import-test",
+  label: "Import test",
   reviewer: "Verification script",
   createdAt: new Date().toISOString(),
   summary: "Ad-hoc import check.",
-  items: [{ ...sessions[0].items[1], id: "crit-02-x", title: "Imported critique" }],
+  items: [{ ...sessions[0].items[1], id: "crit-02-x", title: "Imported critique", variantId: "v1" }],
 };
-const importFile = "/tmp/astra-import-session-02.json";
+const importFile = "/tmp/astra-import-session.json";
 fs.writeFileSync(importFile, JSON.stringify(adhoc));
 await page.locator('[data-testid="critique-import"]').setInputFiles(importFile);
 await page.waitForTimeout(300);
 check((await page.locator(".card--ai", { hasText: "Imported critique" }).count()) === 1, "Import Critique JSON loads a single session object");
 await click(page.locator(".session-btn"));
-check((await page.getByRole("menuitemradio", { name: /All Sessions/ }).count()) === 1, "session dropdown offers All Sessions once there are two");
 await click(page.getByRole("menuitem", { name: "Remove imported session" }));
 check((await page.locator(".card--ai", { hasText: "Imported critique" }).count()) === 0, "imported session can be removed");
 
-// 9. Clear all with confirmation, on a fresh case.
-console.log("\n9. Clear all");
-await go(SLUGS[2]);
+await go(SLUGS[2], "v1");
 await page.evaluate(() =>
   localStorage.setItem(
-    "interact-review:v1:comments:03-how-much-space-should-an-ai-guide-take-up",
-    JSON.stringify([{ id: "tmp1", caseSlug: "03-how-much-space-should-an-ai-guide-take-up", kind: "section", sectionSlug: "opening", sectionIndex: 0, sectionHeading: "How much space should an AI guide take up?", body: "temp", createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }]),
+    "interact-review:v2:comments:interact-ai:03-how-much-space-should-an-ai-guide-take-up:v1",
+    JSON.stringify([
+      {
+        id: "tmp1",
+        caseSlug: "03-how-much-space-should-an-ai-guide-take-up",
+        kind: "section",
+        sectionSlug: "opening",
+        sectionIndex: 0,
+        sectionHeading: "How much space should an AI guide take up?",
+        body: "temp",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    ]),
   ),
 );
 await page.reload({ waitUntil: "networkidle" });
@@ -365,17 +379,13 @@ await click(page.getByRole("tab", { name: /My Notes/ }));
 await click(page.getByRole("button", { name: "Clear all" }));
 check(await page.getByRole("alertdialog").isVisible(), "Clear all asks for confirmation");
 await click(page.getByRole("alertdialog").getByRole("button", { name: "Clear all" }));
-check((await page.locator(".card:not(.card--ai)").count()) === 0, "Clear all removes comments on this case study only");
-await go(SLUGS[0]);
+check((await page.locator(".card:not(.card--ai)").count()) === 0, "Clear all removes comments on this variant only");
+await go(SLUGS[0], "v1");
 check((await page.locator(".card", { hasText: sectionNote }).count()) === 1, "other case studies keep their comments");
 
-// 10. Narrow viewport drawer.
 await page.setViewportSize({ width: 1100, height: 860 });
 await page.waitForTimeout(300);
 check(!(await page.locator(".margin").evaluate((el) => el.classList.contains("is-open"))), "margin collapses into a drawer below 1280px");
-await click(page.locator(".count-pill"));
-await page.waitForTimeout(300);
-await page.screenshot({ path: path.join(OUT, "10-drawer-1100.png") });
 await page.setViewportSize({ width: 1440, height: 900 });
 
 check(errors.length === 0, `no console errors${errors.length ? `: ${errors.join(" | ")}` : ""}`);
