@@ -1,0 +1,1451 @@
+{
+  "meta": {
+    "model": "Grok Bot",
+    "reviewed_at": "2026-12-20T23:59:00+05:30",
+    "reviewer_persona": "Independent Staff/Principal Product Design hiring manager (no attachment to the writer)",
+    "total_projects": 6,
+    "total_variants": 24,
+    "total_inline_comments": 65,
+    "quote_verification_passed": true,
+    "quote_verification_method": "Each quote checked with 'quote in file text' against the draft named in file_path.",
+    "sources": [
+      "case-studies drafts (6 pieces x 4 variants)",
+      "medium drafts 01-03",
+      "role and resume facts",
+      "customer stories"
+    ],
+    "score_scale": "0-100 per dimension. overall_score is a holistic judgment weighted toward craft_and_decisions and factual_rigor, not an average."
+  },
+  "portfolio_summary": {
+    "executive_summary": "Six WizCommerce pieces, 24 drafts. WizStudio is the flagship: it has the clearest product bet (service first, then self-serve), a pilot with a baseline, and a public customer outcome. WizOrder is the second flagship, the craft case. WizShop and Kai support them. 'Everything I designed' and the micro-stories should merge into one breadth page. The drafts are careful about metrics, but almost every page reads like a review memo: it cites 'Draft 1' and 'Draft 2', says 'confirm', and names missing files. Hiring managers read that as unfinished work. Almost no screens are attached, so the hand-designed craft is claimed rather than shown.",
+    "project_ranking": [
+      {
+        "rank": 1,
+        "slug": "01-wizstudio",
+        "placement": "flagship",
+        "winner": "v4-narrative-build-log",
+        "winner_score": 78
+      },
+      {
+        "rank": 2,
+        "slug": "02-wizorder-trade-show",
+        "placement": "flagship (craft case)",
+        "winner": "v1",
+        "winner_score": 78
+      },
+      {
+        "rank": 3,
+        "slug": "04-kai",
+        "placement": "supporting",
+        "winner": "v3-craft-essay",
+        "winner_score": 79
+      },
+      {
+        "rank": 4,
+        "slug": "03-wizshop",
+        "placement": "supporting",
+        "winner": "v1",
+        "winner_score": 75
+      },
+      {
+        "rank": 5,
+        "slug": "05-everything-i-designed",
+        "placement": "breadth page, merged with 06",
+        "winner": "v1",
+        "winner_score": 70
+      },
+      {
+        "rank": 6,
+        "slug": "06-micro-stories",
+        "placement": "merge into 05",
+        "winner": "v1",
+        "winner_score": 67
+      }
+    ],
+    "homepage": [
+      "01-wizstudio",
+      "02-wizorder-trade-show"
+    ],
+    "lab_tiles": [
+      "04-kai",
+      "03-wizshop",
+      "05-everything-i-designed"
+    ],
+    "archive_or_hold": [
+      "06-micro-stories"
+    ],
+    "cross_cutting_issues": [
+      "Review-memo voice: the pages cite Draft 1 and Draft 2, say 'confirm', and list missing files. Cut every trace of the drafting process before publishing.",
+      "Missing screens: most evidence slots are unfilled, so the hand-designed craft is asserted rather than shown. Recover Figma frames, or show current UI clearly labelled.",
+      "Metric conflicts: pilot baselines, approval rates, research counts and Kai impact figures disagree across sources. Pick one sourced figure per claim, or drop it.",
+      "Hedged ownership: phrases like 'if that was my decision' and 'proposed' weaken the role. State what Atul designed, and separate it from engineering and later product changes.",
+      "Template sameness: the v2 and v3 drafts reuse the same headings and closing moves, which reads as generated.",
+      "First-job craft is undersold: the fact that this was Atul's first job, hand-designed before AI tools were good, is mostly a side note. Make it part of the story."
+    ],
+    "top_fixes_before_publishing": [
+      "Remove every drafting note, source-conflict note and 'confirm' line from the published text.",
+      "Attach at least one real screen per flagship case, labelled with its date or version.",
+      "Resolve the WizStudio baselines and the Kai impact figures to one sourced number each.",
+      "Merge 06 into 05 as one breadth page.",
+      "Correct 'surprisingly usable' to the original 'surprisingly slick' in the Kai drafts."
+    ]
+  },
+  "projects": [
+    {
+      "slug": "01-wizstudio",
+      "title": "WizStudio: lifestyle images, service first, then self-serve",
+      "recommended_winner": "v4-narrative-build-log",
+      "hybrid_recommendation": "Use v4 as the backbone: it has the best opening ('The High Point clock'), keeps the build in order and holds more of the pilot than any other draft. Put the plain-English explainer in the second paragraph ('WizCommerce builds sales and operations software for wholesale brands. WizStudio is the image product in that suite'), which only v1 has. Take the 'pilot ledger' framing from v2 and present the pilot numbers once, as one small table (scope, price per accepted image, turnaround, first-round acceptance against the 45% CGI baseline). Cut every mention of 'Draft 1'/'Draft 2', and cut v4's 'Aftermath and open edges' and artifacts sections down to two lines. Close on the service-to-self-serve arc, not on the unresolved numbers. Before publishing, recover the review-portal and self-serve frames, or label the current-UI frames as current product UI, and settle the public baseline (6 weeks to 2 weeks) against the pilot baseline (45% CGI acceptance).",
+      "ranking": [
+        "v4-narrative-build-log",
+        "v1",
+        "v3-craft-essay",
+        "v2-executive-teardown"
+      ],
+      "fact_check_flags": [
+        {
+          "severity": "medium",
+          "variants": [
+            "v1",
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "The pilot and CGI baselines are still undecided: 45% CGI first-round acceptance, 3 to 5 days, $60+ per image, against the public 6 weeks to 2 weeks and $9,000+ budget.",
+          "evidence": "Draft 2 (02-designing-wizstudio-lifestyle-image-generator.md) gives the pilot figures. The public customer story gives 6 weeks to 2 weeks. v2 notes the two baselines describe different workflows.",
+          "fix": "Pick one public baseline for the headline and show the pilot as a labelled pilot ledger. Do not average them, and do not discuss the conflict on the page."
+        },
+        {
+          "severity": "medium",
+          "variants": [
+            "v1",
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "Research base: 55+ customer interactions (Draft 1) or 12 manufacturer interviews (Draft 2).",
+          "evidence": "The two Medium drafts disagree, and no method is recorded for either.",
+          "fix": "Give no count. Write \"in customer conversations and interviews with wholesale manufacturers\", or confirm one count."
+        },
+        {
+          "severity": "high",
+          "variants": [
+            "v1",
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "The Howard Elliott pilot is presented as Atul's design work, but the hand-designed artefact is never shown.",
+          "evidence": "Every evidence slot is still a note. The review-portal and Lovable prototype videos are named but not recovered. The only frames on hand are current marketing UI.",
+          "fix": "Recover one review-portal or self-serve frame, or show the current frames clearly labelled as current product UI. Without a screen, the craft claim rests on prose."
+        }
+      ],
+      "variants": [
+        {
+          "variant_id": "v4-narrative-build-log",
+          "file_path": "variants/v4-narrative-build-log/01-wizstudio.md",
+          "rank": 1,
+          "scores": {
+            "hook_and_voice": 84,
+            "craft_and_decisions": 82,
+            "factual_rigor": 70,
+            "scannability_and_proof": 66,
+            "overall_score": 78
+          },
+          "verdict": "The best WizStudio draft. It opens on a real scene (the High Point clock), follows the build in order, and keeps the most of the pilot: the 48-hour target, the 70% hypothesis and the 1.5-day figure. It is also the longest, and its back half turns into an audit of missing files.",
+          "strengths": [
+            "'The High Point clock, and the review tool we built first' sets a deadline and a design response in one line. It is the strongest title in the WizCommerce set.",
+            "The pilot hypothesis ('70%+ first-round acceptance with a sub-24-hour turnaround') and the 1.5-day result show a measured experiment, not a success story.",
+            "'The revision was the research' makes the link from the pilot to the product concrete.",
+            "It says plainly that the Lovable prototype was the exception to the handmade-Figma work."
+          ],
+          "weaknesses": [
+            "At about 1,900 words it is the longest draft, and the last two sections list missing assets rather than closing the story.",
+            "The self-review voice is everywhere: 'as I wrote it', 'if I am quoting the draft accurately', 'Confirm these figures'.",
+            "It narrates the conflict between drafts (80% vs 60%, two cost baselines) instead of resolving it.",
+            "The scene is hedged before the reader reaches it."
+          ],
+          "inline_comments": [
+            {
+              "quote": "March 2024, as I wrote it in my second draft.",
+              "severity": "medium",
+              "category": "hook",
+              "comment": "The opening undercuts its own scene. The first words a reader sees are a citation and a hedge, not the clock.",
+              "suggestion": "Start with the scene: \"March 2024. Howard Elliott needed lifestyle images for 150+ new SKUs before High Point Market.\" Settle the date off the page."
+            },
+            {
+              "quote": "The Lovable prototype became a review portal.",
+              "severity": "high",
+              "category": "proof",
+              "comment": "The review portal is the core craft claim of this case, and no frame of it exists in the workspace. The case asks a hiring manager to believe a design they cannot see.",
+              "suggestion": "Recover one frame from the review-portal video. If that is impossible, show the current self-serve UI labelled \"current product UI\" and describe the portal in one sentence."
+            },
+            {
+              "quote": "I will not collapse those into one success paragraph until I can source a single set.",
+              "severity": "high",
+              "category": "structure",
+              "comment": "This is a note to self on a public-facing page. A hiring manager reads it as the writer arguing with their own sources, and it comes right before the ending.",
+              "suggestion": "Delete it. Publish one labelled pilot ledger and one public customer outcome."
+            },
+            {
+              "quote": "## The artifacts I would put back in the log",
+              "severity": "medium",
+              "category": "structure",
+              "comment": "A whole section about missing files. It adds nothing a reader can use and makes the case feel unfinished.",
+              "suggestion": "Cut it. Keep at most one line: \"Screens from the review portal are available on request.\""
+            },
+            {
+              "quote": "# The High Point clock, and the review tool we built first",
+              "severity": "low",
+              "category": "hook",
+              "comment": "Strong, but the reader does not yet know what WizStudio is. Only v1 explains the product in plain words.",
+              "suggestion": "Add v1's explainer under the title: \"WizStudio is the image product in that suite: a product photo in, a catalog-ready scene out.\""
+            }
+          ]
+        },
+        {
+          "variant_id": "v1",
+          "file_path": "01-wizstudio.md",
+          "rank": 2,
+          "scores": {
+            "hook_and_voice": 80,
+            "craft_and_decisions": 78,
+            "factual_rigor": 68,
+            "scannability_and_proof": 70,
+            "overall_score": 74
+          },
+          "verdict": "The best default page: a clear hook, the only plain explainer of what WizStudio is, and a readable arc from deadline to service to self-serve. It loses to v4 on pilot detail and is weakened by writer notes left in the prose.",
+          "strengths": [
+            "'Speed beat perfection. Then the service became a product.' is a clean, memorable hook.",
+            "The explainer (\"a product photo in, a catalog-ready scene out\") orients a reader who has never heard of WizCommerce.",
+            "The five-step self-serve journey is concrete and easy to scan.",
+            "\"Bulk came first, with an override\" is a sharp craft observation."
+          ],
+          "weaknesses": [
+            "The TL;DR ends on an internal caveat about unconfirmed numbers.",
+            "It talks about its own drafts in the body.",
+            "The pilot section lists numbers without the hypothesis or the turnaround result that v4 keeps.",
+            "Evidence slots are notes, not images."
+          ],
+          "inline_comments": [
+            {
+              "quote": "The cost and approval numbers in my own drafts still need a single confirmed set before they go on the page as results.",
+              "severity": "high",
+              "category": "structure",
+              "comment": "The summary ends by telling the reader the numbers are not settled. That is process, not a summary.",
+              "suggestion": "End the TL;DR on the public outcome: \"Howard Elliott later reported imagery timelines falling from 6 weeks to as little as 2 weeks.\""
+            },
+            {
+              "quote": "Draft 1 says we pulled this from 55+ customer interactions. Draft 2 says I interviewed 12 wholesale manufacturers",
+              "severity": "high",
+              "category": "structure",
+              "comment": "The page shows the writer comparing their own drafts. It reads like a review memo and invites doubt about every number that follows.",
+              "suggestion": "Write: \"In conversations with wholesale manufacturers, three things came up again and again…\" and list the findings."
+            },
+            {
+              "quote": "That prototype is the one exception to the handmade-Figma story of this job.",
+              "severity": "low",
+              "category": "craft",
+              "comment": "Honest, and useful. This is where the first-job, hand-designed story could land harder, but it is buried mid-page.",
+              "suggestion": "Keep it, and add one line on what you designed by hand afterwards (the review portal and the self-serve flow)."
+            },
+            {
+              "quote": "## 60% first-round acceptance was the useful number",
+              "severity": "medium",
+              "category": "proof",
+              "comment": "Good instinct, but the section then spends more words on which draft says what than on what the pilot taught the product.",
+              "suggestion": "Show the pilot as one small table and spend the prose on the four revision buckets and the features they produced."
+            }
+          ]
+        },
+        {
+          "variant_id": "v3-craft-essay",
+          "file_path": "variants/v3-craft-essay/01-wizstudio.md",
+          "rank": 3,
+          "scores": {
+            "hook_and_voice": 72,
+            "craft_and_decisions": 76,
+            "factual_rigor": 68,
+            "scannability_and_proof": 62,
+            "overall_score": 69
+          },
+          "verdict": "A sound thesis (restricted control) and a good line ('The product roadmap was a taxonomy of disappointment'), but the essay frame is abstract, and it keeps the same draft-versus-draft audit as the others.",
+          "strengths": [
+            "'The product roadmap was a taxonomy of disappointment.' is the best single line in the WizStudio drafts.",
+            "The restricted-control argument is a real design thesis, not a feature list.",
+            "The revision split is tied directly to features: colour batching, seasonal presets, brand style, scene scale."
+          ],
+          "weaknesses": [
+            "Section labels like \"The conventional wisdom\" and \"The mental-model shift\" sound like a consulting deck.",
+            "The opening is a general claim about B2B image tools, not a scene.",
+            "It spends a paragraph reconciling drafts.",
+            "It is long for the amount of new design detail it adds."
+          ],
+          "inline_comments": [
+            {
+              "quote": "# B2B image tools fail when they sell control",
+              "severity": "medium",
+              "category": "hook",
+              "comment": "An abstract industry claim. The reader has no picture of the client, the deadline or the product yet.",
+              "suggestion": "Lead with the client and the clock, then state the thesis: \"Howard Elliott needed 150 SKUs of lifestyle images before High Point. Control was not what they needed.\""
+            },
+            {
+              "quote": "## The mental-model shift",
+              "severity": "low",
+              "category": "ai-phrasing",
+              "comment": "Stock essay scaffolding. \"Conventional wisdom\", \"mental-model shift\" and \"principle that travels\" make the piece sound generated.",
+              "suggestion": "Use plain headings that say what happened: \"Why we started with a service\", \"What the pilot changed\"."
+            },
+            {
+              "quote": "The product roadmap was a taxonomy of disappointment.",
+              "severity": "low",
+              "category": "craft",
+              "comment": "Excellent line. Keep it in the final version whichever draft wins.",
+              "suggestion": "Use it as the caption for the revision-split table."
+            },
+            {
+              "quote": "Until I confirm one ledger, the essay should not pretend the number is settled.",
+              "severity": "medium",
+              "category": "structure",
+              "comment": "Again the draft debates itself on the page.",
+              "suggestion": "Delete, and publish one labelled ledger."
+            }
+          ]
+        },
+        {
+          "variant_id": "v2-executive-teardown",
+          "file_path": "variants/v2-executive-teardown/01-wizstudio.md",
+          "rank": 4,
+          "scores": {
+            "hook_and_voice": 66,
+            "craft_and_decisions": 74,
+            "factual_rigor": 68,
+            "scannability_and_proof": 68,
+            "overall_score": 66
+          },
+          "verdict": "The clearest decision structure (three load-bearing decisions) and the pilot-ledger idea, but it is written as a memo to a reviewer and opens with a caveat.",
+          "strengths": [
+            "Three load-bearing decisions, each with options, a rejected path and what shipped.",
+            "'If I were writing this again… I would keep one pilot ledger' is the right organising idea for the numbers.",
+            "Short enough to scan."
+          ],
+          "weaknesses": [
+            "The second sentence of the opener is a caveat about unconfirmed figures.",
+            "\"My scope was the product design\" and \"I am the designer on this work\" state the role defensively.",
+            "The memo voice (\"load-bearing\", \"Options considered\") reads as internal.",
+            "Little of the pilot story survives."
+          ],
+          "inline_comments": [
+            {
+              "quote": "I am the designer on this work.",
+              "severity": "medium",
+              "category": "craft",
+              "comment": "Defensive. Stating the role this way makes a reader wonder why it needs saying.",
+              "suggestion": "Show the role through the work: \"I designed the review portal and the self-serve flow by hand in Figma.\""
+            },
+            {
+              "quote": "## Three load-bearing decisions",
+              "severity": "low",
+              "category": "ai-phrasing",
+              "comment": "\"Load-bearing\" is consultant vocabulary. It adds nothing for a portfolio reader.",
+              "suggestion": "\"## Three decisions that shaped the product\""
+            },
+            {
+              "quote": "I would keep one pilot ledger: baseline, acceptance, revision reasons, and time to a usable image.",
+              "severity": "low",
+              "category": "proof",
+              "comment": "The best idea in v2. Adopt it in the final version.",
+              "suggestion": "Build the ledger as a four-column table in the published case."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "02-wizorder-trade-show",
+      "title": "WizOrder and the trade-show floor",
+      "recommended_winner": "v1",
+      "hybrid_recommendation": "v1 is the best starting point: it has the strongest hook in the set ('Write the order while the buyer is still standing there') and walks the floor loop in plain language. Keep v1's structure. Add v4's description of the current cart frame ('Three carts sit as tabs. Each line shows availability and price') as the caption for a cart screenshot, and add v3's line 'A similar product that is also gone is a second dead end' to the View Similar section. Make Atul's ownership explicit once ('I designed the rep app from scratch, for tablet…' already in v1) and cut the 'proposed' and 'if that was my decision' hedges about the shared cart. Show the cart, View Similar and badge-scan screens, labelled as current product UI if the original frames can't be recovered.",
+      "ranking": [
+        "v1",
+        "v4-narrative-build-log",
+        "v3-craft-essay",
+        "v2-executive-teardown"
+      ],
+      "fact_check_flags": [
+        {
+          "severity": "high",
+          "variants": [
+            "v1",
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "The shared quote-or-order cart was Atul's decision.",
+          "evidence": "v1, v2, v3 and v4 all call it a proposed decision that still needs confirming.",
+          "fix": "Confirm it with Atul. If confirmed, state it plainly. If not, describe the cart as it exists without claiming the decision."
+        },
+        {
+          "severity": "medium",
+          "variants": [
+            "v1",
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "The customer outcomes (Accent Decor 40 to 5 minutes, Orchid Lux 45 to 5 minutes) describe the product Atul designed.",
+          "evidence": "These are published customer stories about the company and the customer, and every draft labels them as such. There is no first-hand metric.",
+          "fix": "Keep them, labelled, in one short block. Do not put them in the headline."
+        },
+        {
+          "severity": "medium",
+          "variants": [
+            "v1",
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "The screens shown are the rep app Atul designed.",
+          "evidence": "The frames on hand are current marketing UI. The drafts note they may be later than the v1 Atul shipped.",
+          "fix": "Label every frame as current product UI unless an original frame is recovered."
+        }
+      ],
+      "variants": [
+        {
+          "variant_id": "v1",
+          "file_path": "02-wizorder-trade-show.md",
+          "rank": 1,
+          "scores": {
+            "hook_and_voice": 88,
+            "craft_and_decisions": 78,
+            "factual_rigor": 72,
+            "scannability_and_proof": 74,
+            "overall_score": 78
+          },
+          "verdict": "The best rep-app draft. The hook is the strongest line in the whole WizCommerce set, the floor loop is explained in order, and the craft moments (View Similar, the volumetric cart, badge scan) are concrete. It hedges on ownership and has no screens.",
+          "strengths": [
+            "'Write the order while the buyer is still standing there' puts the reader on the trade-show floor in one line.",
+            "The seven-step loop from find to commit is easy to follow.",
+            "The volumetric cart (carton count, cube, weight) is a detail only someone who understood wholesale would include.",
+            "It states plainly that Atul designed the order-taking app from scratch."
+          ],
+          "weaknesses": [
+            "It hedges its own decisions ('If that was my decision… I want to confirm that before the case states it as the decision').",
+            "No screens, and the badge-scan section has no frame at all.",
+            "The volumetric cart and case pack are wholesale jargon that needs one plain sentence.",
+            "Customer outcomes take a whole section near the end."
+          ],
+          "inline_comments": [
+            {
+              "quote": "If that was my decision, the reason is the conversation",
+              "severity": "high",
+              "category": "craft",
+              "comment": "Hedging on your own decision reads as uncertainty about your contribution. A hiring manager wants to know what you decided.",
+              "suggestion": "Confirm it. If it was yours: \"I put quote and order on the same cart, because the same shortlist can leave as a proposal or as a commitment.\""
+            },
+            {
+              "quote": "A furniture buyer needs to see carton count, cube, and weight next to the total",
+              "severity": "low",
+              "category": "craft",
+              "comment": "Good, specific wholesale detail. Keep it, and pair it with the cart screenshot.",
+              "suggestion": "Add one plain gloss after \"cube\": \"(the volume the shipment takes up)\"."
+            },
+            {
+              "quote": "[EVIDENCE: no scanner UI in the workspace scrape.",
+              "severity": "medium",
+              "category": "proof",
+              "comment": "The badge scan is one of the three craft moments the ending promises, and there is no frame for it.",
+              "suggestion": "Recover a badge-scan frame or a current screenshot, labelled. If none exists, describe the flow in one sentence and drop the promise."
+            }
+          ]
+        },
+        {
+          "variant_id": "v4-narrative-build-log",
+          "file_path": "variants/v4-narrative-build-log/02-wizorder-trade-show.md",
+          "rank": 2,
+          "scores": {
+            "hook_and_voice": 74,
+            "craft_and_decisions": 76,
+            "factual_rigor": 72,
+            "scannability_and_proof": 68,
+            "overall_score": 73
+          },
+          "verdict": "Rich in screen description (the cart tabs, the similar-product frame, the wishlist frame) and honest about gaps, but its opening borrows a customer story and it admits its own record is thin.",
+          "strengths": [
+            "The screen-by-screen section describes the cart, similar-product and wishlist frames in useful detail.",
+            "Honest about the missing record (\"My own record of the build is thinner\").",
+            "Keeps the floor loop clear."
+          ],
+          "weaknesses": [
+            "The opening is a customer story, not Atul's scene.",
+            "It says its own record is thin, which weakens the build-log promise.",
+            "Long for the design content it adds."
+          ],
+          "inline_comments": [
+            {
+              "quote": "My own record of the build is thinner",
+              "severity": "medium",
+              "category": "hook",
+              "comment": "A build log that opens by admitting the record is thin loses the reader before the story starts.",
+              "suggestion": "Open on the floor: \"A buyer is standing at the booth. They want their price, a quantity that matches the case pack, and a substitute if the SKU is gone.\""
+            },
+            {
+              "quote": "Three carts sit as tabs. Each line shows availability and price.",
+              "severity": "low",
+              "category": "proof",
+              "comment": "Useful screen description. Use it as the caption for the cart screenshot in the final version.",
+              "suggestion": "Caption: \"The cart: three carts as tabs, availability and price on each line, Create quote and Create order at the bottom.\""
+            },
+            {
+              "quote": "## Shipping into the wild",
+              "severity": "low",
+              "category": "ai-phrasing",
+              "comment": "Startup-launch vocabulary for a section that mostly lists customer outcomes.",
+              "suggestion": "\"## What customers reported afterwards\""
+            }
+          ]
+        },
+        {
+          "variant_id": "v3-craft-essay",
+          "file_path": "variants/v3-craft-essay/02-wizorder-trade-show.md",
+          "rank": 3,
+          "scores": {
+            "hook_and_voice": 70,
+            "craft_and_decisions": 78,
+            "factual_rigor": 72,
+            "scannability_and_proof": 64,
+            "overall_score": 71
+          },
+          "verdict": "The best craft insight of the four (a similar product that is also gone is a second dead end), but the essay scaffolding is generic and abstract.",
+          "strengths": [
+            "'A similar product that is also gone is a second dead end.' is a sharp craft observation.",
+            "Explains why wholesale carts differ from consumer carts (price, case pack, stock).",
+            "Clear explanation of the two scan jobs."
+          ],
+          "weaknesses": [
+            "Opens on an abstract claim about order-taking software.",
+            "Essay headings (\"The conventional wisdom\", \"The mental-model shift\") feel templated.",
+            "Long."
+          ],
+          "inline_comments": [
+            {
+              "quote": "# A wholesale order app is a conversation, with rules",
+              "severity": "medium",
+              "category": "hook",
+              "comment": "A thesis, not a scene. v1 puts the reader in the booth.",
+              "suggestion": "Use v1's hook, then this thesis as the second line."
+            },
+            {
+              "quote": "A similar product that is also gone is a second dead end.",
+              "severity": "low",
+              "category": "craft",
+              "comment": "The best line in this draft. Carry it into the final version.",
+              "suggestion": "Keep it next to the View Similar screenshot."
+            },
+            {
+              "quote": "## The conventional wisdom",
+              "severity": "low",
+              "category": "ai-phrasing",
+              "comment": "Templated essay heading.",
+              "suggestion": "Rename to what the section says: \"## Why a catalog app is not enough\"."
+            }
+          ]
+        },
+        {
+          "variant_id": "v2-executive-teardown",
+          "file_path": "variants/v2-executive-teardown/02-wizorder-trade-show.md",
+          "rank": 4,
+          "scores": {
+            "hook_and_voice": 64,
+            "craft_and_decisions": 70,
+            "factual_rigor": 70,
+            "scannability_and_proof": 70,
+            "overall_score": 67
+          },
+          "verdict": "Scannable memo, but it is full of proposed decisions and hedges, and it reads as a reviewer checklist rather than a case.",
+          "strengths": [
+            "Short and easy to scan.",
+            "Lists the three decisions clearly.",
+            "Keeps customer outcomes labelled."
+          ],
+          "weaknesses": [
+            "Almost every decision is marked \"proposed\" or \"if this was my decision\".",
+            "Memo headings.",
+            "Little narrative."
+          ],
+          "inline_comments": [
+            {
+              "quote": "The archive does not record a formal options review for these three.",
+              "severity": "medium",
+              "category": "structure",
+              "comment": "Telling the reader what the archive does not contain is process talk.",
+              "suggestion": "Delete. State the decisions you made, once confirmed."
+            },
+            {
+              "quote": "I am proposing that this was the decision",
+              "severity": "high",
+              "category": "craft",
+              "comment": "Hedging your own decision in a hiring document undermines ownership.",
+              "suggestion": "Confirm and state it, or describe the cart without claiming the decision."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "03-wizshop",
+      "title": "WizShop: B2B storefront, themes, price lists, lead approval",
+      "recommended_winner": "v1",
+      "hybrid_recommendation": "Start from v1, which explains the storefront plainly and names the lead-approval path. Take v3's thesis ('A B2B storefront is a permission system') as the second line, and v4's opening bind ('If the site demands a login before anyone can browse…') as a short setup. Keep the lead-approval flow as the centrepiece and show the price-list picker, the lead queue and the variant dialog, labelled as current UI. Drop the $1.1M figure unless it can be sourced. Add one concrete example of a custom client request.",
+      "ranking": [
+        "v1",
+        "v3-craft-essay",
+        "v4-narrative-build-log",
+        "v2-executive-teardown"
+      ],
+      "fact_check_flags": [
+        {
+          "severity": "medium",
+          "variants": [
+            "v1",
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "The storefront saved $1.1M in website design and integration cost.",
+          "evidence": "Every draft says the figure needs a source. It comes from the resume line only.",
+          "fix": "Leave it off unless sourced, with the method stated."
+        },
+        {
+          "severity": "medium",
+          "variants": [
+            "v1",
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "Five themes shipped, and no page builder existed during Atul's tenure.",
+          "evidence": "The drafts say to confirm. Today's marketing mentions a page builder.",
+          "fix": "Confirm the theme count and describe only what shipped during Atul's tenure."
+        },
+        {
+          "severity": "low",
+          "variants": [
+            "v1",
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "The rep app and the storefront shared one cart model.",
+          "evidence": "Marked unconfirmed in every draft.",
+          "fix": "Leave it out unless confirmed."
+        }
+      ],
+      "variants": [
+        {
+          "variant_id": "v1",
+          "file_path": "03-wizshop.md",
+          "rank": 1,
+          "scores": {
+            "hook_and_voice": 80,
+            "craft_and_decisions": 76,
+            "factual_rigor": 72,
+            "scannability_and_proof": 74,
+            "overall_score": 75
+          },
+          "verdict": "The clearest WizShop draft. It explains the storefront plainly, identifies lead approval as the beat that separates it from a theme showcase, and ends on the two screens worth remembering.",
+          "strengths": [
+            "'A storefront that already knows the buyer’s price.' is a clear, concrete hook.",
+            "Names lead approval as the distinguishing design.",
+            "\"The screens worth remembering\" tells the reader exactly which two frames matter."
+          ],
+          "weaknesses": [
+            "The $1.1M figure appears as an unresolved caveat.",
+            "The custom-request section admits it has no example.",
+            "Screens are current UI."
+          ],
+          "inline_comments": [
+            {
+              "quote": "The resume line that the storefront saved $1.1M in website design and integration cost needs a source before it is used as a result.",
+              "severity": "medium",
+              "category": "structure",
+              "comment": "The TL;DR mentions a figure it then says cannot be used. That is process talk in the summary.",
+              "suggestion": "Leave the figure out of the TL;DR entirely."
+            },
+            {
+              "quote": "This is the beat that separates the storefront from a theme showcase.",
+              "severity": "low",
+              "category": "craft",
+              "comment": "Good framing. Lead approval is the strongest design story here.",
+              "suggestion": "Make lead approval the centrepiece and show the lead queue and approval pane."
+            },
+            {
+              "quote": "I should pick one example I remember, and leave the rest as a sentence.",
+              "severity": "medium",
+              "category": "craft",
+              "comment": "A note to self. The custom-request section has no example, so it reads as a claim without proof.",
+              "suggestion": "Add one real custom-request example, or cut the section to one sentence."
+            }
+          ]
+        },
+        {
+          "variant_id": "v3-craft-essay",
+          "file_path": "variants/v3-craft-essay/03-wizshop.md",
+          "rank": 2,
+          "scores": {
+            "hook_and_voice": 76,
+            "craft_and_decisions": 80,
+            "factual_rigor": 72,
+            "scannability_and_proof": 68,
+            "overall_score": 74
+          },
+          "verdict": "The strongest framing of WizShop (permission system) and good explanations of price lists, quantity rules and the login-wall bind. Loses slightly on hook and length.",
+          "strengths": [
+            "'A B2B storefront is a permission system' is a strong, memorable thesis.",
+            "The login-wall bind (designers browsing without exposing prices) is well explained.",
+            "Good detail on the variant dialog."
+          ],
+          "weaknesses": [
+            "Essay scaffolding.",
+            "Longer than v1.",
+            "Same unresolved $1.1M caveat."
+          ],
+          "inline_comments": [
+            {
+              "quote": "# A B2B storefront is a permission system",
+              "severity": "low",
+              "category": "hook",
+              "comment": "A strong thesis. Use it as the second line under v1's hook.",
+              "suggestion": "Keep as a subhead."
+            },
+            {
+              "quote": "A login wall breaks the design trade.",
+              "severity": "low",
+              "category": "craft",
+              "comment": "Good observation about the designer who needs to browse without exposing prices.",
+              "suggestion": "Keep, with the Antique Curiosities example."
+            },
+            {
+              "quote": "## The mental-model shift",
+              "severity": "low",
+              "category": "ai-phrasing",
+              "comment": "Templated heading.",
+              "suggestion": "\"## From website to account surface\""
+            }
+          ]
+        },
+        {
+          "variant_id": "v4-narrative-build-log",
+          "file_path": "variants/v4-narrative-build-log/03-wizshop.md",
+          "rank": 3,
+          "scores": {
+            "hook_and_voice": 78,
+            "craft_and_decisions": 74,
+            "factual_rigor": 72,
+            "scannability_and_proof": 64,
+            "overall_score": 72
+          },
+          "verdict": "A vivid opening bind, but long, and it appends a second customer-side section that repeats earlier material.",
+          "strengths": [
+            "The opening bind about the designer and the login wall is vivid.",
+            "Good customer context (PD Home, Antique Curiosities)."
+          ],
+          "weaknesses": [
+            "The longest WizShop draft.",
+            "\"What shipping looked like from the customer side\" repeats earlier points.",
+            "Writer notes remain."
+          ],
+          "inline_comments": [
+            {
+              "quote": "## What shipping looked like from the customer side",
+              "severity": "medium",
+              "category": "structure",
+              "comment": "A second ending that repeats customer context already given.",
+              "suggestion": "Cut, or fold one sentence into the earlier customer section."
+            },
+            {
+              "quote": "The story is theirs. I am using it as the scene a wholesale storefront has to survive.",
+              "severity": "low",
+              "category": "hook",
+              "comment": "Honest, but it labels the scene before the reader can feel it.",
+              "suggestion": "Drop the label. Attribute the story in a caption."
+            },
+            {
+              "quote": "I should add one I remember.",
+              "severity": "medium",
+              "category": "craft",
+              "comment": "A note to self in the body.",
+              "suggestion": "Add the example or delete the sentence."
+            }
+          ]
+        },
+        {
+          "variant_id": "v2-executive-teardown",
+          "file_path": "variants/v2-executive-teardown/03-wizshop.md",
+          "rank": 4,
+          "scores": {
+            "hook_and_voice": 64,
+            "craft_and_decisions": 70,
+            "factual_rigor": 70,
+            "scannability_and_proof": 70,
+            "overall_score": 66
+          },
+          "verdict": "Scannable memo, but hedged and dry, with proposed decisions and little narrative.",
+          "strengths": [
+            "Short.",
+            "Clear three-decision structure."
+          ],
+          "weaknesses": [
+            "Proposed decisions and hedges.",
+            "Memo voice.",
+            "No narrative."
+          ],
+          "inline_comments": [
+            {
+              "quote": "The rejected path, proposed and marked for confirmation, was a custom website project for every customer.",
+              "severity": "medium",
+              "category": "craft",
+              "comment": "A proposed rejected path is not a decision record.",
+              "suggestion": "Confirm, or describe what shipped without a rejected alternative."
+            },
+            {
+              "quote": "## Three load-bearing decisions",
+              "severity": "low",
+              "category": "ai-phrasing",
+              "comment": "Consultant vocabulary.",
+              "suggestion": "\"## Three decisions that shaped the storefront\""
+            },
+            {
+              "quote": "I would not present this as a theme gallery.",
+              "severity": "low",
+              "category": "structure",
+              "comment": "Advice to self on the page.",
+              "suggestion": "Just show the two frames."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "04-kai",
+      "title": "Kai: AI sales assistant, the constraint pivot",
+      "recommended_winner": "v3-craft-essay",
+      "hybrid_recommendation": "Use v3 as the backbone: its thesis ('An assistant that leaves the screen is already late') and its read-versus-write section are the strongest AI-design thinking in the WizCommerce set, and it leads naturally into the Interact AI chapter. Open with v4's showroom scene ('At Jaipur Living, reps sorted swatches by hand…') in place of the abstract first line. Keep v1's plain statement of the pivot. Cut the impact section to one labelled public line (Jaipur Living, 2 to 5 hours saved per rep daily) or drop numbers entirely. Recover the Medium final screens (expandable side panel, use cases, launch touchpoints).",
+      "ranking": [
+        "v3-craft-essay",
+        "v4-narrative-build-log",
+        "v1",
+        "v2-executive-teardown"
+      ],
+      "fact_check_flags": [
+        {
+          "severity": "medium",
+          "variants": [
+            "v1",
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "The drafts quote Atul's verdict as \"not perfect, and surprisingly usable\".",
+          "evidence": "Draft 3 (03-designing-ai-sales-assistant-b2b.md) says \"Not perfect, but surprisingly slick.\"",
+          "fix": "Quote the original wording, or present it as a paraphrase without quotation."
+        },
+        {
+          "severity": "high",
+          "variants": [
+            "v1",
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "Kai's impact: 60% jump in meaningful interactions, Jaipur Living productivity up 50%, ARR from $6k to $40k, about 4 hours a day saved.",
+          "evidence": "The figures conflict across Draft 3, the resume and the public Jaipur Living story. Every draft flags this.",
+          "fix": "Use one labelled public outcome or none. Drop the ARR line unless it can be explained."
+        },
+        {
+          "severity": "medium",
+          "variants": [
+            "v1",
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "A rep spends about 5 hours a day, or about 70% of their time, on non-selling work.",
+          "evidence": "Draft 3 contains both lines.",
+          "fix": "Pick one and show the arithmetic, or describe the problem without a number."
+        },
+        {
+          "severity": "low",
+          "variants": [
+            "v1",
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "The product was called Kai during Atul's tenure.",
+          "evidence": "Later marketing uses WizPilot. The drafts flag the name as unconfirmed.",
+          "fix": "Confirm the shipped name."
+        }
+      ],
+      "variants": [
+        {
+          "variant_id": "v3-craft-essay",
+          "file_path": "variants/v3-craft-essay/04-kai.md",
+          "rank": 1,
+          "scores": {
+            "hook_and_voice": 80,
+            "craft_and_decisions": 84,
+            "factual_rigor": 72,
+            "scannability_and_proof": 70,
+            "overall_score": 79
+          },
+          "verdict": "The best Kai draft and one of the best in the set. It frames the pivot as a design decision about entry points and limits, and the read-versus-write section shows real AI-product judgment. It paraphrases Atul's own verdict and keeps the metrics audit.",
+          "strengths": [
+            "'A smaller assistant that opens with the customer already loaded can beat a smarter assistant that never survives engineering.' is a strong, honest principle.",
+            "The read-versus-write distinction (a summary can be ignored, a quote email creates a record) shows mature AI design judgment.",
+            "Clear explanation of the device split (side panel vs bottom sheet)."
+          ],
+          "weaknesses": [
+            "Quotes \"surprisingly usable\" where the draft says \"surprisingly slick\".",
+            "The impact section lists conflicting figures.",
+            "Essay scaffolding headings."
+          ],
+          "inline_comments": [
+            {
+              "quote": "not perfect, and surprisingly usable.",
+              "severity": "medium",
+              "category": "fact-check",
+              "comment": "Presented as your own note, but Draft 3 says \"Not perfect, but surprisingly slick.\"",
+              "suggestion": "Quote it as written: \"Not perfect, but surprisingly slick.\""
+            },
+            {
+              "quote": "If the rep cannot see the quote ID, the recipients, and a way back to the quote, the assistant has acted without a receipt.",
+              "severity": "low",
+              "category": "craft",
+              "comment": "Strong AI-design point. Keep it, and confirm the write action existed in your version.",
+              "suggestion": "Keep, and show the confirmation screen if it was yours."
+            },
+            {
+              "quote": "These cannot share a headline.",
+              "severity": "medium",
+              "category": "structure",
+              "comment": "Process talk on the page about conflicting metrics.",
+              "suggestion": "Replace the section with one labelled public outcome, or with the consequence only."
+            }
+          ]
+        },
+        {
+          "variant_id": "v4-narrative-build-log",
+          "file_path": "variants/v4-narrative-build-log/04-kai.md",
+          "rank": 2,
+          "scores": {
+            "hook_and_voice": 82,
+            "craft_and_decisions": 80,
+            "factual_rigor": 72,
+            "scannability_and_proof": 66,
+            "overall_score": 76
+          },
+          "verdict": "The best opening scene (swatches on the table) and a clear account of the pivot, but long, with an added section on missing pictures.",
+          "strengths": [
+            "The showroom scene is concrete and specific.",
+            "Clear chronology from calls to patterns to pivot.",
+            "Honest about the unrecorded engineering constraint."
+          ],
+          "weaknesses": [
+            "The missing-pictures section is an asset audit.",
+            "Conflicting metrics listed.",
+            "Long."
+          ],
+          "inline_comments": [
+            {
+              "quote": "## What the draft’s missing pictures were for",
+              "severity": "medium",
+              "category": "structure",
+              "comment": "A section about missing files. It slows the ending.",
+              "suggestion": "Cut, and use the recovered images when available."
+            },
+            {
+              "quote": "At Jaipur Living, reps sorted swatches by hand and checked discontinued items one by one.",
+              "severity": "low",
+              "category": "hook",
+              "comment": "The best opening in the Kai drafts. Use it in the final version.",
+              "suggestion": "Keep as the first line."
+            },
+            {
+              "quote": "Not perfect, and surprisingly usable.",
+              "severity": "medium",
+              "category": "fact-check",
+              "comment": "Draft 3 says \"surprisingly slick\".",
+              "suggestion": "Use the original wording."
+            }
+          ]
+        },
+        {
+          "variant_id": "v1",
+          "file_path": "04-kai.md",
+          "rank": 3,
+          "scores": {
+            "hook_and_voice": 74,
+            "craft_and_decisions": 76,
+            "factual_rigor": 70,
+            "scannability_and_proof": 72,
+            "overall_score": 72
+          },
+          "verdict": "Short and clear, with a good pivot section, but the TL;DR says there is no confirmed impact number, and the opening is weaker than v4.",
+          "strengths": [
+            "Clear statement of the pivot.",
+            "Short and scannable.",
+            "Honest about metrics."
+          ],
+          "weaknesses": [
+            "The TL;DR leads with a caveat.",
+            "The opening talks about the draft and personas.",
+            "Same paraphrase issue."
+          ],
+          "inline_comments": [
+            {
+              "quote": "I do not have a confirmed impact number I would put in a headline.",
+              "severity": "medium",
+              "category": "structure",
+              "comment": "The TL;DR ends on what cannot be claimed.",
+              "suggestion": "End on the design decision instead."
+            },
+            {
+              "quote": "That sentence is the climax.",
+              "severity": "medium",
+              "category": "structure",
+              "comment": "Commentary on the writing, not part of the case.",
+              "suggestion": "Delete."
+            },
+            {
+              "quote": "not perfect, and surprisingly usable.",
+              "severity": "medium",
+              "category": "fact-check",
+              "comment": "Draft 3 says \"surprisingly slick\".",
+              "suggestion": "Use the original wording."
+            }
+          ]
+        },
+        {
+          "variant_id": "v2-executive-teardown",
+          "file_path": "variants/v2-executive-teardown/04-kai.md",
+          "rank": 4,
+          "scores": {
+            "hook_and_voice": 66,
+            "craft_and_decisions": 74,
+            "factual_rigor": 70,
+            "scannability_and_proof": 70,
+            "overall_score": 68
+          },
+          "verdict": "Scannable, but the memo format flattens the pivot, which is the best story in this case.",
+          "strengths": [
+            "Clear three-decision structure.",
+            "Honest about the recorded failure."
+          ],
+          "weaknesses": [
+            "Memo voice.",
+            "Less narrative.",
+            "Same paraphrase issue."
+          ],
+          "inline_comments": [
+            {
+              "quote": "That is the right register for a first AI surface on a sales platform.",
+              "severity": "low",
+              "category": "ai-phrasing",
+              "comment": "Self-grading commentary.",
+              "suggestion": "Delete."
+            },
+            {
+              "quote": "not perfect, and surprisingly usable.",
+              "severity": "medium",
+              "category": "fact-check",
+              "comment": "Draft 3 says \"surprisingly slick\".",
+              "suggestion": "Use the original wording."
+            },
+            {
+              "quote": "# Kai: ship the assistant the meeting can actually open",
+              "severity": "medium",
+              "category": "hook",
+              "comment": "Awkward phrasing. The meeting does not open the assistant.",
+              "suggestion": "\"# Kai: an assistant the rep can open mid-meeting\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "05-everything-i-designed",
+      "title": "Everything I designed at WizCommerce (visual essay)",
+      "recommended_winner": "v1",
+      "hybrid_recommendation": "Keep v1 as a short visual breadth page after the four long cases. It is the right length and format. Absorb the four micro-stories (06) as tiles here, with one line each on the decision. Recover frames for PIM, Org Settings, the integrations map and modifiers, or keep those tiles text-only. Resolve the Ella review-screen question before claiming it.",
+      "ranking": [
+        "v1",
+        "v3-craft-essay",
+        "v2-executive-teardown",
+        "v4-narrative-build-log"
+      ],
+      "fact_check_flags": [
+        {
+          "severity": "medium",
+          "variants": [
+            "v1",
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "Resume figures for admin hours (72 hours per client) and data sync (about 40 hours a week per customer).",
+          "evidence": "Unsourced in the archive.",
+          "fix": "Keep off the page until sourced."
+        },
+        {
+          "severity": "high",
+          "variants": [
+            "v1",
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "Most module frames are missing.",
+          "evidence": "PIM, Org Settings, integrations, modifiers, Wiz AI and Dispatch have no screens in the scrape.",
+          "fix": "Recover Figma exports, or publish a shorter text-only breadth page."
+        },
+        {
+          "severity": "medium",
+          "variants": [
+            "v1",
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "The Ella order-entry review screen may or may not be Atul's.",
+          "evidence": "Atul has said he worked on order entry agents, but the drafts leave it open.",
+          "fix": "Get a yes or no from Atul."
+        }
+      ],
+      "variants": [
+        {
+          "variant_id": "v1",
+          "file_path": "05-everything-i-designed.md",
+          "rank": 1,
+          "scores": {
+            "hook_and_voice": 70,
+            "craft_and_decisions": 66,
+            "factual_rigor": 74,
+            "scannability_and_proof": 72,
+            "overall_score": 70
+          },
+          "verdict": "The right format for a breadth page: short tiles, each with what was designed and who used it. Thin on craft, and most frames are missing.",
+          "strengths": [
+            "Short and scannable.",
+            "Clear caption rule.",
+            "Honest about post-tenure CRM frames."
+          ],
+          "weaknesses": [
+            "Tiles are descriptions, not decisions.",
+            "Most frames missing.",
+            "Overlaps with 06."
+          ],
+          "inline_comments": [
+            {
+              "quote": "# Everything I designed at WizCommerce",
+              "severity": "low",
+              "category": "hook",
+              "comment": "Plain and functional. Fine for a breadth page.",
+              "suggestion": "Keep."
+            },
+            {
+              "quote": "Several CRM frames in the scrape are dated July 2026, after I left.",
+              "severity": "low",
+              "category": "privacy-attribution",
+              "comment": "Good honesty about evidence.",
+              "suggestion": "Keep."
+            },
+            {
+              "quote": "## Order-entry review, if it was mine",
+              "severity": "medium",
+              "category": "craft",
+              "comment": "A heading that questions your own ownership.",
+              "suggestion": "Resolve it before publishing."
+            }
+          ]
+        },
+        {
+          "variant_id": "v3-craft-essay",
+          "file_path": "variants/v3-craft-essay/05-everything-i-designed.md",
+          "rank": 2,
+          "scores": {
+            "hook_and_voice": 72,
+            "craft_and_decisions": 72,
+            "factual_rigor": 72,
+            "scannability_and_proof": 64,
+            "overall_score": 69
+          },
+          "verdict": "A coherent systems argument for the admin modules, but long for a breadth page.",
+          "strengths": [
+            "Makes the case that admin tools are product design.",
+            "Honest about wrong artifacts."
+          ],
+          "weaknesses": [
+            "Too long for a visual essay.",
+            "Essay scaffolding."
+          ],
+          "inline_comments": [
+            {
+              "quote": "# The sales screen is only half the platform",
+              "severity": "low",
+              "category": "hook",
+              "comment": "A good thesis for the breadth page.",
+              "suggestion": "Use as a subhead."
+            },
+            {
+              "quote": "A hiring manager does not need twelve short cases about admin screens.",
+              "severity": "medium",
+              "category": "structure",
+              "comment": "Talking to the reader about what they do not need is meta.",
+              "suggestion": "Delete."
+            }
+          ]
+        },
+        {
+          "variant_id": "v2-executive-teardown",
+          "file_path": "variants/v2-executive-teardown/05-everything-i-designed.md",
+          "rank": 3,
+          "scores": {
+            "hook_and_voice": 64,
+            "craft_and_decisions": 66,
+            "factual_rigor": 72,
+            "scannability_and_proof": 68,
+            "overall_score": 65
+          },
+          "verdict": "Memo format applied to a breadth page. Dry, with proposed rejected paths.",
+          "strengths": [
+            "Clear structure."
+          ],
+          "weaknesses": [
+            "Proposed rejected paths.",
+            "Memo voice."
+          ],
+          "inline_comments": [
+            {
+              "quote": "Rejected paths below are proposed readings, marked for confirmation.",
+              "severity": "medium",
+              "category": "craft",
+              "comment": "Proposed paths are not decisions.",
+              "suggestion": "Describe what shipped."
+            }
+          ]
+        },
+        {
+          "variant_id": "v4-narrative-build-log",
+          "file_path": "variants/v4-narrative-build-log/05-everything-i-designed.md",
+          "rank": 4,
+          "scores": {
+            "hook_and_voice": 66,
+            "craft_and_decisions": 66,
+            "factual_rigor": 72,
+            "scannability_and_proof": 60,
+            "overall_score": 64
+          },
+          "verdict": "Longest version of a breadth page, with an asset-audit ending.",
+          "strengths": [
+            "Clear account of Dispatch."
+          ],
+          "weaknesses": [
+            "Too long.",
+            "Missing-frames section."
+          ],
+          "inline_comments": [
+            {
+              "quote": "## How I would walk the missing frames",
+              "severity": "medium",
+              "category": "structure",
+              "comment": "A section about missing frames.",
+              "suggestion": "Cut."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "06-micro-stories",
+      "title": "Four short decisions: Org Settings, integrations, PIM, modifiers",
+      "recommended_winner": "v1",
+      "hybrid_recommendation": "Merge 06 into 05. v1 is the cleanest version of the four stories, and its four decision lines can become captions or one-line descriptions on the breadth page. Do not publish 06 as a standalone case: it overlaps with 05 and has no screens. If kept separate, keep v1 and add one frame per module.",
+      "ranking": [
+        "v1",
+        "v3-craft-essay",
+        "v2-executive-teardown",
+        "v4-narrative-build-log"
+      ],
+      "fact_check_flags": [
+        {
+          "severity": "high",
+          "variants": [
+            "v1",
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "Screens for all four modules are missing.",
+          "evidence": "Every draft says so.",
+          "fix": "Recover frames or merge into 05 as text tiles."
+        },
+        {
+          "severity": "medium",
+          "variants": [
+            "v2-executive-teardown",
+            "v3-craft-essay",
+            "v4-narrative-build-log"
+          ],
+          "claim": "Rejected alternatives for the four modules.",
+          "evidence": "The notes do not record rejected alternatives. v2 labels them proposed.",
+          "fix": "Do not present proposed rejected paths as history."
+        }
+      ],
+      "variants": [
+        {
+          "variant_id": "v1",
+          "file_path": "06-micro-stories.md",
+          "rank": 1,
+          "scores": {
+            "hook_and_voice": 66,
+            "craft_and_decisions": 64,
+            "factual_rigor": 74,
+            "scannability_and_proof": 72,
+            "overall_score": 67
+          },
+          "verdict": "The cleanest and shortest version of the four stories. Each has a clear decision line. Best folded into 05.",
+          "strengths": [
+            "Short.",
+            "Clear decision headings.",
+            "Honest about missing screens."
+          ],
+          "weaknesses": [
+            "Overlaps with 05.",
+            "No screens.",
+            "No metrics."
+          ],
+          "inline_comments": [
+            {
+              "quote": "# Four short decisions from the rest of the platform",
+              "severity": "low",
+              "category": "hook",
+              "comment": "Functional.",
+              "suggestion": "Keep as a section title inside 05."
+            },
+            {
+              "quote": "Each one is here only if the decision holds after I review it.",
+              "severity": "medium",
+              "category": "structure",
+              "comment": "A note to self at the top of the page.",
+              "suggestion": "Delete."
+            },
+            {
+              "quote": "## Integrations: map the fields, do not write a new connector each time",
+              "severity": "low",
+              "category": "craft",
+              "comment": "Good decision-led heading.",
+              "suggestion": "Keep as a tile caption."
+            }
+          ]
+        },
+        {
+          "variant_id": "v3-craft-essay",
+          "file_path": "variants/v3-craft-essay/06-micro-stories.md",
+          "rank": 2,
+          "scores": {
+            "hook_and_voice": 70,
+            "craft_and_decisions": 70,
+            "factual_rigor": 72,
+            "scannability_and_proof": 62,
+            "overall_score": 66
+          },
+          "verdict": "Good argument that back-office design is product design, and a nice handoff framing, but long and overlapping with 05.",
+          "strengths": [
+            "'The handoff is the design' is a good framing.",
+            "Clear explanation of each module."
+          ],
+          "weaknesses": [
+            "Long.",
+            "Overlaps with 05.",
+            "No screens."
+          ],
+          "inline_comments": [
+            {
+              "quote": "## The handoff is the design",
+              "severity": "low",
+              "category": "craft",
+              "comment": "A good organising idea.",
+              "suggestion": "Use as captions on the breadth page."
+            },
+            {
+              "quote": "I would also drop any of the four stories if I cannot name the decision in my own words.",
+              "severity": "medium",
+              "category": "structure",
+              "comment": "Note to self.",
+              "suggestion": "Delete."
+            }
+          ]
+        },
+        {
+          "variant_id": "v2-executive-teardown",
+          "file_path": "variants/v2-executive-teardown/06-micro-stories.md",
+          "rank": 3,
+          "scores": {
+            "hook_and_voice": 62,
+            "craft_and_decisions": 64,
+            "factual_rigor": 70,
+            "scannability_and_proof": 68,
+            "overall_score": 63
+          },
+          "verdict": "Memo format with proposed rejected paths. Dry.",
+          "strengths": [
+            "Short-ish."
+          ],
+          "weaknesses": [
+            "Proposed paths.",
+            "Memo voice."
+          ],
+          "inline_comments": [
+            {
+              "quote": "The rejected paths below are proposed, and I need to confirm them.",
+              "severity": "medium",
+              "category": "craft",
+              "comment": "Proposed paths are not history.",
+              "suggestion": "Describe what shipped."
+            }
+          ]
+        },
+        {
+          "variant_id": "v4-narrative-build-log",
+          "file_path": "variants/v4-narrative-build-log/06-micro-stories.md",
+          "rank": 4,
+          "scores": {
+            "hook_and_voice": 66,
+            "craft_and_decisions": 64,
+            "factual_rigor": 72,
+            "scannability_and_proof": 58,
+            "overall_score": 62
+          },
+          "verdict": "Long build log for four modules with no screens.",
+          "strengths": [
+            "Clear account of each problem."
+          ],
+          "weaknesses": [
+            "Too long for the evidence.",
+            "No screens."
+          ],
+          "inline_comments": [
+            {
+              "quote": "The missing artifacts are an open edge, and they are also the reason this log cannot yet show the ugly first pass.",
+              "severity": "medium",
+              "category": "structure",
+              "comment": "Process talk.",
+              "suggestion": "Cut."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

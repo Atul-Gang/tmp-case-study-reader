@@ -5,6 +5,7 @@ import { docKey, getCaseStudy, getCompany, isVariantId } from "./content";
 import builtIn from "./data/critique-sessions.json";
 import session2 from "./data/critique-session-2-variants.json";
 import sideCritique from "./data/critique-side-projects.json";
+import wizCritique from "./data/critique-wizcommerce.json";
 import { sectionText } from "./sectionText";
 
 export type Severity = "critical" | "high" | "medium";
@@ -49,6 +50,7 @@ export const SEVERITY_LABEL: Record<Severity, string> = { critical: "Critical", 
 
 export const SESSION_2_ID = "session-2-multivariant";
 export const SIDE_SESSION_ID = "side-projects-critique";
+export const WIZ_SESSION_ID = "wizcommerce-critique";
 
 const K_IMPORTED = "interact-review:v2:critique-sessions:imported";
 const K_INCLUDE = "interact-review:v2:critique-include";
@@ -150,6 +152,31 @@ const SIDE_SESSION: CritiqueSession = {
         id: `${project.slug}-${variant.variant_id}-${String(index + 1).padStart(2, "0")}`,
         caseStudySlug: project.slug,
         variantId: asVariantId(variant.variant_id, "v1-showcase-story"),
+        sectionHeading: "",
+        quote: comment.quote,
+        severity: normalizeSeverity(comment.severity),
+        category: comment.category,
+        title: comment.category,
+        critique: comment.comment,
+        suggestedFix: comment.suggestion,
+      })),
+    ),
+  ),
+  source: "built-in",
+};
+
+const WIZ_SESSION: CritiqueSession = {
+  sessionId: WIZ_SESSION_ID,
+  label: "WizCommerce · Hiring-bar critique",
+  reviewer: wizCritique.meta.reviewer_persona,
+  createdAt: wizCritique.meta.reviewed_at,
+  summary: wizCritique.portfolio_summary.executive_summary,
+  items: wizCritique.projects.flatMap((project) =>
+    project.variants.flatMap((variant) =>
+      variant.inline_comments.map((comment, index) => ({
+        id: `${project.slug}-${variant.variant_id}-${String(index + 1).padStart(2, "0")}`,
+        caseStudySlug: project.slug,
+        variantId: asVariantId(variant.variant_id, "v1"),
         sectionHeading: "",
         quote: comment.quote,
         severity: normalizeSeverity(comment.severity),
@@ -336,7 +363,8 @@ export function useCritiques(companyId: CompanyId) {
   useEffect(() => writeJson(K_VIEW, view), [view]);
 
   const sessions = useMemo(() => {
-    const builtIns = companyId === "interact-ai" ? BUILT_IN : companyId === "side-projects" ? [SIDE_SESSION] : [];
+    const builtIns =
+      companyId === "interact-ai" ? BUILT_IN : companyId === "side-projects" ? [SIDE_SESSION] : companyId === "wizcommerce" ? [WIZ_SESSION] : [];
     const builtInIds = new Set(builtIns.map((s) => s.sessionId));
     return [
       ...builtIns,
@@ -353,7 +381,9 @@ export function useCritiques(companyId: CompanyId) {
           ? SESSION_2_ID
           : sessions.some((s) => s.sessionId === SIDE_SESSION_ID)
             ? SIDE_SESSION_ID
-            : sessions.length
+            : sessions.some((s) => s.sessionId === WIZ_SESSION_ID)
+              ? WIZ_SESSION_ID
+              : sessions.length
               ? "all"
               : "all";
 
@@ -419,7 +449,11 @@ export function useCritiques(companyId: CompanyId) {
       writeJson(K_IMPORTED, { sessions: next });
       return next;
     });
-    setView((v) => (v.session === sessionId ? { ...v, session: companyId === "side-projects" ? SIDE_SESSION_ID : SESSION_2_ID } : v));
+    setView((v) =>
+      v.session === sessionId
+        ? { ...v, session: companyId === "side-projects" ? SIDE_SESSION_ID : companyId === "wizcommerce" ? WIZ_SESSION_ID : SESSION_2_ID }
+        : v,
+    );
   }, [companyId]);
 
   const toggleInclude = useCallback((uid: string, value: boolean) => {

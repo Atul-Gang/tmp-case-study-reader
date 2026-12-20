@@ -79,7 +79,7 @@ function RankRow({
 }
 
 export function RankingsPanel({ company, ranking, portfolio, currentVariant, mode, onMode, onPickVariant, onOpenReport }: RankingsProps) {
-  const side = company.id === "side-projects";
+  const side = company.id === "side-projects" || company.id === "wizcommerce";
   return (
     <div className="rankings">
       <div className="rankings__tabs" role="tablist" aria-label="Rankings scope">
@@ -100,9 +100,11 @@ export function RankingsPanel({ company, ranking, portfolio, currentVariant, mod
       {mode === "case" && ranking && (
         <>
           <p className="rankings__lead">
-            {side
+            {company.id === "side-projects"
               ? `Opus 5.5 ranked the three Side Projects treatments of this project. Recommended placement: ${ranking.placement ?? "unspecified"}.`
-              : `Opus 5.5 ranked the four ${company.name} treatments of this case study. Open a row to read that variant.`}
+              : company.id === "wizcommerce"
+                ? `The hiring-bar critique ranked the four WizCommerce treatments of this case study. Recommended placement: ${ranking.placement ?? "unspecified"}.`
+                : `Opus 5.5 ranked the four ${company.name} treatments of this case study. Open a row to read that variant.`}
           </p>
           <div className="rankings__list">
             {ranking.ordered.map((row) => (

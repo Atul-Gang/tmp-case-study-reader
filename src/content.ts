@@ -2,8 +2,11 @@ import MarkdownIt from "markdown-it";
 import readmeRaw from "./content/README.md?raw";
 import sideIndexRaw from "./content/side-projects/VARIANTS-INDEX.md?raw";
 import sideReportRaw from "./content/side-projects/critique-side-projects-report.md?raw";
+import wizIndexRaw from "./content/wizcommerce/VARIANTS-INDEX.md?raw";
+import wizReportRaw from "./content/wizcommerce/critique-wizcommerce-report.md?raw";
 import session2 from "./data/critique-session-2-variants.json";
 import sideCritique from "./data/critique-side-projects.json";
+import wizCritique from "./data/critique-wizcommerce.json";
 
 export interface Section {
   index: number;
@@ -16,7 +19,8 @@ export interface Section {
 
 export type InteractVariantId = "v1" | "v2" | "v3" | "v4";
 export type SideVariantId = "v1-showcase-story" | "v2-builder-teardown" | "v3-craft-essay";
-export type VariantId = InteractVariantId | SideVariantId;
+export type WizVariantId = "v1" | "v2-executive-teardown" | "v3-craft-essay" | "v4-narrative-build-log";
+export type VariantId = InteractVariantId | SideVariantId | WizVariantId;
 export type CompanyId = "interact-ai" | "wizcommerce" | "side-projects";
 
 export function isVariantId(v: string | null | undefined): v is VariantId {
@@ -27,7 +31,9 @@ export function isVariantId(v: string | null | undefined): v is VariantId {
     v === "v4" ||
     v === "v1-showcase-story" ||
     v === "v2-builder-teardown" ||
-    v === "v3-craft-essay"
+    v === "v3-craft-essay" ||
+    v === "v2-executive-teardown" ||
+    v === "v4-narrative-build-log"
   );
 }
 
@@ -143,11 +149,30 @@ export const SIDE_CASE_META: CaseStudyMeta[] = [
   { num: "05", slug: "gradient-builder", file: "v2-builder-teardown.md", shortTitle: "Gradient Builder" },
 ];
 
-const RAW_MODULES = import.meta.glob(["./content/interact-ai/*/*.md", "./content/side-projects/*/*.md"], {
+export const WIZ_VARIANTS: VariantMeta[] = [
+  { id: "v1", label: "v1 · Original", shortLabel: "v1", folder: "v1" },
+  { id: "v2-executive-teardown", label: "v2 · Executive Teardown", shortLabel: "v2", folder: "v2-executive-teardown" },
+  { id: "v3-craft-essay", label: "v3 · Craft Essay", shortLabel: "v3", folder: "v3-craft-essay" },
+  { id: "v4-narrative-build-log", label: "v4 · Narrative Build Log", shortLabel: "v4", folder: "v4-narrative-build-log" },
+];
+
+export const WIZ_CASE_META: CaseStudyMeta[] = [
+  { num: "01", slug: "01-wizstudio", file: "01-wizstudio.md", shortTitle: "WizStudio" },
+  { num: "02", slug: "02-wizorder-trade-show", file: "02-wizorder-trade-show.md", shortTitle: "WizOrder" },
+  { num: "03", slug: "03-wizshop", file: "03-wizshop.md", shortTitle: "WizShop" },
+  { num: "04", slug: "04-kai", file: "04-kai.md", shortTitle: "Kai" },
+  { num: "05", slug: "05-everything-i-designed", file: "05-everything-i-designed.md", shortTitle: "Visual essay" },
+  { num: "06", slug: "06-micro-stories", file: "06-micro-stories.md", shortTitle: "Micro stories" },
+];
+
+const RAW_MODULES = import.meta.glob(
+  ["./content/interact-ai/*/*.md", "./content/side-projects/*/*.md", "./content/wizcommerce/*/*.md"],
+  {
   query: "?raw",
   import: "default",
-  eager: true,
-}) as Record<string, string>;
+    eager: true,
+  },
+) as Record<string, string>;
 
 function rawFor(path: string): string {
   const raw = RAW_MODULES[path];
@@ -164,6 +189,73 @@ const SIDE_VARIANT_LABEL: Record<SideVariantId, string> = {
   "v2-builder-teardown": "v2 · Builder Teardown",
   "v3-craft-essay": "v3 · Craft Essay",
 };
+
+const WIZ_VARIANT_LABEL: Record<WizVariantId, string> = {
+  v1: "v1 · Original",
+  "v2-executive-teardown": "v2 · Executive Teardown",
+  "v3-craft-essay": "v3 · Craft Essay",
+  "v4-narrative-build-log": "v4 · Narrative Build Log",
+};
+
+function rankingsFromCritique(
+  critique: typeof sideCritique,
+  labels: Record<string, string>,
+): CaseRanking[] {
+  const placement = Object.fromEntries(critique.portfolio_summary.project_ranking.map((row) => [row.slug, row.placement]));
+  return critique.projects.map((project) => {
+    const byId = Object.fromEntries(project.variants.map((v) => [v.variant_id, v]));
+    return {
+      caseStudyId: project.slug,
+      caseStudyTitle: project.title,
+      winnerVariantId: asVariantId(project.recommended_winner),
+      overallRecommendation: project.hybrid_recommendation,
+      placement: placement[project.slug],
+      factCheckFlags: project.fact_check_flags.map((flag) => ({
+        severity: flag.severity,
+        variants: flag.variants,
+        claim: flag.claim,
+        evidence: flag.evidence,
+        fix: flag.fix,
+      })),
+      ordered: project.ranking.map((variantId, index) => {
+        const variant = byId[variantId];
+        return {
+          rank: variant?.rank ?? index + 1,
+          variantId: asVariantId(variantId),
+          variantLabel: labels[variantId] ?? variantId,
+          score: variant?.scores.overall_score ?? 0,
+          scoreMax: 100,
+          verdict: variant?.verdict ?? "",
+          strongest: variant?.strengths[0] ?? "",
+          weakness: variant?.weaknesses[0] ?? "",
+          readerFit: placement[project.slug] ?? "",
+          strengths: variant?.strengths ?? [],
+          weaknesses: variant?.weaknesses ?? [],
+        };
+      }),
+    };
+  });
+}
+
+function portfolioFromCritique(critique: typeof sideCritique) {
+  return {
+    recommendedStrategy: critique.portfolio_summary.executive_summary,
+    summary: critique.portfolio_summary.executive_summary,
+    executiveSummary: critique.portfolio_summary.executive_summary,
+    homepage: critique.portfolio_summary.homepage,
+    labTiles: critique.portfolio_summary.lab_tiles,
+    archiveOrHold: critique.portfolio_summary.archive_or_hold,
+    projectRanking: critique.portfolio_summary.project_ranking.map((row) => ({
+      rank: row.rank,
+      slug: row.slug,
+      placement: row.placement,
+      winner: row.winner,
+      winnerScore: row.winner_score,
+    })),
+    crossCuttingIssues: critique.portfolio_summary.cross_cutting_issues,
+    topFixes: critique.portfolio_summary.top_fixes_before_publishing,
+  };
+}
 
 const INTERACT_RANKINGS: CaseRanking[] = session2.rankings.map((r) => ({
   caseStudyId: r.case_study_id,
@@ -183,41 +275,8 @@ const INTERACT_RANKINGS: CaseRanking[] = session2.rankings.map((r) => ({
   })),
 }));
 
-const SIDE_PLACEMENT = Object.fromEntries(sideCritique.portfolio_summary.project_ranking.map((row) => [row.slug, row.placement]));
-
-const SIDE_RANKINGS: CaseRanking[] = sideCritique.projects.map((project) => {
-  const byId = Object.fromEntries(project.variants.map((v) => [v.variant_id, v]));
-  return {
-    caseStudyId: project.slug,
-    caseStudyTitle: project.title,
-    winnerVariantId: asVariantId(project.recommended_winner),
-    overallRecommendation: project.hybrid_recommendation,
-    placement: SIDE_PLACEMENT[project.slug],
-    factCheckFlags: project.fact_check_flags.map((flag) => ({
-      severity: flag.severity,
-      variants: flag.variants,
-      claim: flag.claim,
-      evidence: flag.evidence,
-      fix: flag.fix,
-    })),
-    ordered: project.ranking.map((variantId, index) => {
-      const variant = byId[variantId];
-      return {
-        rank: variant?.rank ?? index + 1,
-        variantId: asVariantId(variantId),
-        variantLabel: SIDE_VARIANT_LABEL[asVariantId(variantId) as SideVariantId] ?? variantId,
-        score: variant?.scores.overall_score ?? 0,
-        scoreMax: 100,
-        verdict: variant?.verdict ?? "",
-        strongest: variant?.strengths[0] ?? "",
-        weakness: variant?.weaknesses[0] ?? "",
-        readerFit: SIDE_PLACEMENT[project.slug] ?? "",
-        strengths: variant?.strengths ?? [],
-        weaknesses: variant?.weaknesses ?? [],
-      };
-    }),
-  };
-});
+const SIDE_RANKINGS: CaseRanking[] = rankingsFromCritique(sideCritique, SIDE_VARIANT_LABEL);
+const WIZ_RANKINGS: CaseRanking[] = rankingsFromCritique(wizCritique, WIZ_VARIANT_LABEL);
 
 export const COMPANIES: Company[] = [
   {
@@ -235,12 +294,11 @@ export const COMPANIES: Company[] = [
   {
     id: "wizcommerce",
     name: "WizCommerce",
-    ready: false,
-    placeholder: "WizCommerce case studies & multi-variant critiques will load here once Astra finishes generating variants",
-    cases: [],
-    variants: VARIANTS,
-    rankings: [],
-    portfolioPick: null,
+    ready: true,
+    cases: WIZ_CASE_META,
+    variants: WIZ_VARIANTS,
+    rankings: WIZ_RANKINGS,
+    portfolioPick: portfolioFromCritique(wizCritique),
   },
   {
     id: "side-projects",
@@ -249,23 +307,7 @@ export const COMPANIES: Company[] = [
     cases: SIDE_CASE_META,
     variants: SIDE_VARIANTS,
     rankings: SIDE_RANKINGS,
-    portfolioPick: {
-      recommendedStrategy: sideCritique.portfolio_summary.executive_summary,
-      summary: sideCritique.portfolio_summary.executive_summary,
-      executiveSummary: sideCritique.portfolio_summary.executive_summary,
-      homepage: sideCritique.portfolio_summary.homepage,
-      labTiles: sideCritique.portfolio_summary.lab_tiles,
-      archiveOrHold: sideCritique.portfolio_summary.archive_or_hold,
-      projectRanking: sideCritique.portfolio_summary.project_ranking.map((row) => ({
-        rank: row.rank,
-        slug: row.slug,
-        placement: row.placement,
-        winner: row.winner,
-        winnerScore: row.winner_score,
-      })),
-      crossCuttingIssues: sideCritique.portfolio_summary.cross_cutting_issues,
-      topFixes: sideCritique.portfolio_summary.top_fixes_before_publishing,
-    },
+    portfolioPick: portfolioFromCritique(sideCritique),
   },
 ];
 
@@ -345,7 +387,7 @@ function renderComment(inner: string): string {
 }
 
 export function caseSlugFromHref(href: string): string | null {
-  const m = href.match(/^(?:\.\/)?(?:case-studies\/)?(0[1-4]-[a-z0-9-]+)\.md$/);
+  const m = href.match(/^(?:\.\/)?(?:case-studies\/)?(?:variants\/[^/]+\/)?(0[1-6]-[a-z0-9-]+)\.md$/);
   return m ? m[1] : null;
 }
 
@@ -480,6 +522,18 @@ for (const variant of SIDE_VARIANTS) {
     DOCUMENTS.set(docKey("side-projects", meta.slug, variant.id), cs);
   }
 }
+for (const variant of WIZ_VARIANTS) {
+  for (const meta of WIZ_CASE_META) {
+    const cs = parseCase(
+      "wizcommerce",
+      variant.id,
+      meta,
+      rawFor(`./content/wizcommerce/${variant.folder}/${meta.file}`),
+      `wizcommerce/${variant.folder}/${meta.file}`,
+    );
+    DOCUMENTS.set(docKey("wizcommerce", meta.slug, variant.id), cs);
+  }
+}
 
 export function getCaseStudy(companyId: CompanyId, slug: string, variantId: VariantId): CaseStudy | null {
   return DOCUMENTS.get(docKey(companyId, slug, variantId)) ?? null;
@@ -501,13 +555,20 @@ export const CASE_STUDIES: CaseStudy[] = CASE_STUDY_META.map((meta) => {
 export const SUITE_NOTES_HTML: string = md.render(readmeRaw);
 export const SIDE_NOTES_HTML: string = md.render(sideIndexRaw);
 export const SIDE_REPORT_HTML: string = md.render(sideReportRaw);
+export const WIZ_NOTES_HTML: string = md.render(wizIndexRaw);
+export const WIZ_REPORT_HTML: string = md.render(wizReportRaw);
 
 const interactCompany = COMPANIES.find((c) => c.id === "interact-ai");
 const sideCompany = COMPANIES.find((c) => c.id === "side-projects");
+const wizCompany = COMPANIES.find((c) => c.id === "wizcommerce");
 if (interactCompany) interactCompany.notesHtml = SUITE_NOTES_HTML;
 if (sideCompany) {
   sideCompany.notesHtml = SIDE_NOTES_HTML;
   sideCompany.reportHtml = SIDE_REPORT_HTML;
+}
+if (wizCompany) {
+  wizCompany.notesHtml = WIZ_NOTES_HTML;
+  wizCompany.reportHtml = WIZ_REPORT_HTML;
 }
 
 export function rawSource(cs: CaseStudy): string {

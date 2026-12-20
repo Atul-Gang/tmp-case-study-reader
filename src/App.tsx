@@ -602,8 +602,14 @@ export function App() {
       <Sheet
         open={suiteOpen}
         onClose={() => setSuiteOpen(false)}
-        eyebrow={company.id === "side-projects" ? "Suite Notes · VARIANTS-INDEX.md" : "Suite Notes · README.md"}
-        title={company.id === "side-projects" ? "Side Projects variants" : "Interact AI case study suite"}
+        eyebrow={company.id === "interact-ai" ? "Suite Notes · README.md" : "Suite Notes · VARIANTS-INDEX.md"}
+        title={
+          company.id === "side-projects"
+            ? "Side Projects variants"
+            : company.id === "wizcommerce"
+              ? "WizCommerce variants"
+              : "Interact AI case study suite"
+        }
       >
         <div
           className="prose prose--notes"
@@ -646,8 +652,8 @@ export function App() {
       <Sheet
         open={reportOpen}
         onClose={() => setReportOpen(false)}
-        eyebrow="Critique report · critique-side-projects-report.md"
-        title="Side Projects critique report"
+        eyebrow={company.id === "wizcommerce" ? "Critique report · critique-wizcommerce-report.md" : "Critique report · critique-side-projects-report.md"}
+        title={company.id === "wizcommerce" ? "WizCommerce critique report" : "Side Projects critique report"}
         wide
       >
         <div className="prose prose--notes" dangerouslySetInnerHTML={{ __html: company.reportHtml ?? "" }} />
@@ -680,7 +686,9 @@ export function App() {
                       ? "src/data/critique-session-2-variants.json"
                       : s.sessionId === "side-projects-critique"
                         ? "src/data/critique-side-projects.json"
-                        : "src/data/critique-sessions.json"}
+                        : s.sessionId === "wizcommerce-critique"
+                          ? "src/data/critique-wizcommerce.json"
+                          : "src/data/critique-sessions.json"}
                 </span>
               </div>
               <div className="summary__body">
